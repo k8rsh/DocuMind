@@ -49,6 +49,7 @@ def test_explicit_reranker_failure_stops_full_benchmark_instead_of_claiming_fall
     output = tmp_path / "must-not-report-cross-encoder.json"
     monkeypatch.setattr(sys, "argv", ["evaluate_dataset", "--output", str(output)])
     monkeypatch.setattr(evaluate_dataset, "embed_texts", lambda texts: [[1.0, 0.0] for _ in texts])
+    monkeypatch.setattr(evaluate_dataset, 'selected_embedding_model', lambda: 'mock-test-model')
     monkeypatch.setattr(settings, "reranker_provider", "fastembed")
 
     def fail_reranking(*_args, **_kwargs):
@@ -67,6 +68,7 @@ def test_automatic_reranker_fallback_does_not_create_cross_encoder_metrics(tmp_p
     output = tmp_path / "must-not-report-fallback-as-cross-encoder.json"
     monkeypatch.setattr(sys, "argv", ["evaluate_dataset", "--output", str(output)])
     monkeypatch.setattr(evaluate_dataset, "embed_texts", lambda texts: [[1.0, 0.0] for _ in texts])
+    monkeypatch.setattr(evaluate_dataset, 'selected_embedding_model', lambda: 'mock-test-model')
     monkeypatch.setattr(settings, "reranker_provider", "auto")
     monkeypatch.setattr(
         evaluate_dataset,
