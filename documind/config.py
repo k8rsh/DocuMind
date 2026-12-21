@@ -1,6 +1,6 @@
 from pathlib import Path
 from typing import Literal
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -23,6 +23,14 @@ class Settings(BaseSettings):
     openai_max_retries: int = Field(default=2, ge=0, le=8)
     log_level: str = "INFO"
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def validate_log_level(cls, value):
+        allowed = {"CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"}
+        if not isinstance(value, str) or value.upper() not in allowed:
+            raise ValueError("LOG_LEVEL must be CRITICAL, ERROR, WARNING, INFO, or DEBUG")
+        return value.upper()
 
     @model_validator(mode="after")
     def validate_chunking(self):

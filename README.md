@@ -108,7 +108,7 @@ Run the benchmark and save its detailed output:
 python scripts/evaluate_dataset.py
 ```
 
-The default run compares BM25, dense cosine retrieval, hybrid BM25+dense RRF, and hybrid RRF plus the configured cross-encoder over identical questions. It reports macro Recall@K, Precision@K, MRR@10, nDCG@K, per-query rankings, and per-case-type metrics in `evaluation/results.json`. It needs the configured local embedding model; first use requires network access to fetch weights. `--lexical-only` produces an offline lexical run and omits dense metrics. The corpus is synthetic, small, and developer-labeled; retrieval metrics do not measure answer correctness or refusal quality. See [citation-review.md](evaluation/citation-review.md) for human review guidance.
+The default run compares BM25, dense cosine retrieval, hybrid BM25+dense RRF, and hybrid RRF plus the configured cross-encoder over identical questions. It reports macro Recall@K, Precision@K, MRR@10, nDCG@K, per-query rankings, and per-case-type metrics in `evaluation/results.json`. It needs the configured local embedding model; first use requires network access to fetch weights. An explicitly selected reranker failure stops evaluation instead of labeling RRF fallback as a cross-encoder result. `--lexical-only` produces an offline BM25-only run and omits dense/RRF/cross-encoder comparisons. The corpus is synthetic, small, and developer-labeled; retrieval metrics do not measure answer correctness or refusal quality. See [citation-review.md](evaluation/citation-review.md) for human review guidance.
 
 ### Stored result artifact and provenance
 
@@ -123,6 +123,8 @@ The checked-in evaluation/results.json reports the current v2.0 benchmark: 45 pa
 
 The artifact records fastembed:sentence-transformers/all-MiniLM-L6-v2 for embeddings and Xenova/ms-marco-MiniLM-L-6-v2 for reranking, with cross-encoder mode recorded for all 50 queries. The run timestamp, exact effective configuration, dependency-lock digest, and model revisions were not recorded and are unknown. The embedding model recorded in the artifact differs from the current default, BAAI/bge-small-en-v1.5; these values must not be presented as measurements of the current default configuration or as independently reproducible in this environment.
 
+The completion branch also includes [`results-lexical-only.json`](evaluation/results-lexical-only.json), generated on Windows with Python 3.12.14 using `EMBEDDING_PROVIDER=none` and the checked-in requirements lock. This is a BM25-only result over the same 45 passages and 50 questions: Recall@1 **0.9125**, Recall@5 **0.9750**, Precision@5 **0.2000**, MRR@10 **0.9536**, and nDCG@5 **0.9545**. Its JSON records the UTC run time, Python/platform, dataset SHA-256, and lockfile SHA-256. It does not report dense, RRF, or cross-encoder scores as separate methods.
+
 To regenerate the artifact when the configured model weights are available:
 
 ~~~powershell
@@ -131,9 +133,12 @@ To regenerate the artifact when the configured model weights are available:
 
 # macOS/Linux
 .venv/bin/python scripts/evaluate_dataset.py --output evaluation/results.json
+
+# Offline BM25 baseline with reproducibility metadata
+python scripts/evaluate_dataset.py --lexical-only --output evaluation/results-lexical-only.json
 ~~~
 
-This overwrites the checked-in result file. First use may need network access to fetch model weights. The --lexical-only option is an offline BM25 baseline; its RRF/cross-encoder aliases are not independent model comparisons. The recorded full-model artifact is retained, but a fresh full-model regeneration was not completed in this environment.
+The full-provider command overwrites `evaluation/results.json`; the lexical-only command writes its separate BM25 artifact. First full-provider use needs network access to fetch model weights. The recorded full-model artifact is retained unchanged; a fresh regeneration was attempted but could not fetch the configured model because Hugging Face DNS was unavailable.
 
 The application does not use reranker scores as an answerability threshold. Retrieval supplies candidates; a configured answer provider makes the answerability decision, and citation validation gates which passages are shown as supporting sources. Without a configured answer provider, the service returns unverified and no answer.
 
@@ -157,7 +162,7 @@ The application does not use reranker scores as an answerability threshold. Retr
 
 The full evaluation compares all four methods. `--lexical-only` skips embeddings for an offline check.
 
-The live script starts API and Streamlit child processes, checks real local HTTP requests, uploads/parses/retrieves/deletes a PDF, checks duplicate and invalid uploads, verifies persistence after API restart, and exercises the UI with Streamlit AppTest. It sets providers to deterministic credential-free modes. See [VERIFICATION.md](VERIFICATION.md) for evidence and external blocks, and [DEVLOG.md](DEVLOG.md) for the development log.
+The live script starts API and Streamlit child processes, checks real local HTTP requests, uploads/parses/retrieves/deletes PDFs, checks duplicates and invalid uploads, verifies persistence after API restart, and exercises the UI with Streamlit AppTest. It sets deterministic credential-free provider modes and creates its disposable SQLite database in a unique system temporary directory; it does not delete or write a project database. See [VERIFICATION.md](VERIFICATION.md) for evidence and external blocks, and [DEVLOG.md](DEVLOG.md) for the development log.
 
 ## Portfolio walkthrough
 
@@ -182,7 +187,7 @@ The release capture slots below are intentional placeholders. No screenshot is i
 
 ## Source-control safety
 
-The repository template ignores local environment files, databases, uploads, logs, and private editor/agent state while preserving .env.example. Never commit API credentials or private PDFs. The Git initialization plan contains the reviewed first-commit allowlist and commands.
+The repository ignores local environment files, databases, uploads, logs, and private editor/agent state while preserving `.env.example`. Never commit API credentials or private PDFs. Development changes belong on a feature branch and must be reviewed before publication.
 
 
 ## Licensing status
@@ -220,7 +225,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up --build
 ```
 
-The API is on port 8000 and UI on 8501; `./data` persists SQLite. The image pins the dependency lock and runs as a non-root user. The API container has a health check. Docker build and runtime status are tracked separately in `VERIFICATION.md` and are not claimed until executed.
+The API is on `127.0.0.1:8000` and UI on `127.0.0.1:8501`; host bindings are loopback-only because the app has no authentication. `./data` persists SQLite. The image pins the dependency lock and runs as a non-root user. The API container has a health check. Docker build and runtime status are tracked separately in `VERIFICATION.md` and are not claimed until executed.
 
 See [the release validation runbook](docs/RELEASE_VALIDATION.md) for exact commands and UI checks.
 
@@ -229,5 +234,6 @@ See [the release validation runbook](docs/RELEASE_VALIDATION.md) for exact comma
 - Scanned/image-only PDFs need OCR; encrypted or invalid PDFs are rejected.
 - First local model use needs network access and model cache space. RRF fallback is lexical-only if embeddings/reranker are unavailable.
 - SQLite and in-process vector scans fit a portfolio/single-user deployment, not large concurrent or tenant-isolated workloads.
+- Startup creates missing tables with SQLAlchemy `create_all`; there is no schema migration workflow yet. Back up the SQLite database before changing model/schema code.
 - There is no authentication, tenant isolation, malware scanning, or rate limiting. Place the service behind an authenticated gateway before public exposure.
 - Exact quote provenance does not guarantee that a generated claim is entailed by its quote. The UI presents sources for user review.

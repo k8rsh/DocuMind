@@ -57,10 +57,10 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
         return {"id": existing.id, "filename": existing.filename, "page_count": existing.page_count,
                 "chunk_count": len(existing.chunks), "duplicate": True}
     doc = Document(filename=filename, sha256=digest, page_count=len(pages))
-    db.add(doc)
-    db.flush()
-    db.add_all([Chunk(document_id=doc.id, chunk_index=c.chunk_index, page_number=c.page_number, content=c.content) for c in chunks])
     try:
+        db.add(doc)
+        db.flush()
+        db.add_all([Chunk(document_id=doc.id, chunk_index=c.chunk_index, page_number=c.page_number, content=c.content) for c in chunks])
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -141,6 +141,12 @@ def query_documents(request: QueryRequest, db: Session = Depends(get_db)):
             raise HTTPException(404, f"Document IDs not found: {missing}")
     try:
         matches = retrieve(db, request.question, request.top_k, request.document_ids)
+    except EmbeddingConfigurationError as exc:
+        logger.warning("Query embedding configuration unavailable: %s", type(exc).__name__)
+        raise HTTPException(503, str(exc)) from exc
+    except EmbeddingProviderError as exc:
+        logger.exception("Query embedding provider failed")
+        raise HTTPException(502, str(exc)) from exc
     except RerankerConfigurationError as exc:
         logger.warning("Explicit reranker configuration failed: %s", exc)
         raise HTTPException(503, str(exc)) from exc

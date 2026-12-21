@@ -2,7 +2,7 @@ services:
   api:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       APP_NAME: ${APP_NAME:-DocuMind}
       DATABASE_URL: ${DATABASE_URL:-sqlite:///./data/documind.db}
@@ -28,7 +28,7 @@ services:
     build: .
     command: ["streamlit", "run", "frontend/streamlit_app.py", "--server.address=0.0.0.0"]
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"
     environment:
       API_BASE_URL: http://api:8000
     depends_on:

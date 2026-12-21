@@ -6,6 +6,7 @@ from pathlib import Path
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from typing import Any
 
@@ -52,6 +53,12 @@ def make_northstar_pdf() -> bytes:
     return data
 
 
+def make_verification_database() -> tuple[tempfile.TemporaryDirectory, Path]:
+    """Return a unique disposable database path outside the project checkout."""
+    directory = tempfile.TemporaryDirectory(prefix="documind-live-")
+    return directory, Path(directory.name) / "live_verification.db"
+
+
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise AssertionError(message)
@@ -60,9 +67,7 @@ def require(condition: bool, message: str) -> None:
 
 def main() -> int:
     api_port, ui_port = free_port(), free_port()
-    database = ROOT / "data" / "live_verification.db"
-    database.parent.mkdir(parents=True, exist_ok=True)
-    database.unlink(missing_ok=True)
+    database_directory, database = make_verification_database()
     env = os.environ.copy()
     env.update({
         "DATABASE_URL": f"sqlite:///{database.as_posix()}",
@@ -186,6 +191,10 @@ def main() -> int:
                 time.sleep(0.1)
         else:
             print(f"Verification database remains because Windows reports an open handle: {database}")
+        try:
+            database_directory.cleanup()
+        except PermissionError:
+            print(f"Verification temporary directory remains because Windows reports an open handle: {database.parent}")
 
 
 if __name__ == "__main__":

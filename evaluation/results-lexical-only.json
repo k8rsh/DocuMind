@@ -1,0 +1,2178 @@
+{
+  "run_provenance": {
+    "created_at_utc": "2026-12-21T16:19:29.346250+00:00",
+    "mode": "lexical-only",
+    "python_version": "3.12.14",
+    "platform": "win32",
+    "dataset_sha256": "9c1d3d4583c1685b5a18802202d08f459e6480744b357ee92eed2d02e0e72748",
+    "requirements_lock_sha256": "93f98a89f90caf1dcf72feea1efeed59b05bacdc0ee1cb4f5570e37bde1b8454",
+    "embedding_provider": "none",
+    "embedding_model": null,
+    "reranker_provider": "disabled-by-lexical-only"
+  },
+  "dataset_version": "2.0",
+  "passage_count": 45,
+  "query_count": 50,
+  "answerable_query_count": 40,
+  "unanswerable_query_count": 10,
+  "case_types": [
+    "acronym_paraphrase",
+    "ambiguous",
+    "contradictory",
+    "hard_negative",
+    "incomplete",
+    "multi_document",
+    "multi_fact",
+    "near_miss",
+    "out_of_scope",
+    "paraphrase"
+  ],
+  "embedding_model": null,
+  "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+  "reranker_modes": {
+    "lexical-only": 50
+  },
+  "answerability_score_review": {},
+  "macro_metrics_answerable": {
+    "bm25": {
+      "recall@1": 0.9125,
+      "precision@1": 0.925,
+      "ndcg@1": 0.925,
+      "recall@3": 0.975,
+      "precision@3": 0.3333,
+      "ndcg@3": 0.9545,
+      "recall@5": 0.975,
+      "precision@5": 0.2,
+      "ndcg@5": 0.9545,
+      "recall@10": 1.0,
+      "precision@10": 0.1025,
+      "ndcg@10": 0.9629,
+      "mrr@10": 0.9536
+    }
+  },
+  "macro_metrics_by_case_type": {
+    "paraphrase": {
+      "bm25": {
+        "recall@1": 1.0,
+        "precision@1": 1.0,
+        "ndcg@1": 1.0,
+        "recall@3": 1.0,
+        "precision@3": 0.3333,
+        "ndcg@3": 1.0,
+        "recall@5": 1.0,
+        "precision@5": 0.2,
+        "ndcg@5": 1.0,
+        "recall@10": 1.0,
+        "precision@10": 0.1,
+        "ndcg@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    "multi_fact": {
+      "bm25": {
+        "recall@1": 0.8333,
+        "precision@1": 0.8333,
+        "ndcg@1": 0.8333,
+        "recall@3": 0.9167,
+        "precision@3": 0.3056,
+        "ndcg@3": 0.8859,
+        "recall@5": 0.9167,
+        "precision@5": 0.1833,
+        "ndcg@5": 0.8859,
+        "recall@10": 1.0,
+        "precision@10": 0.1,
+        "ndcg@10": 0.9137,
+        "mrr@10": 0.8869
+      }
+    },
+    "incomplete": {
+      "bm25": {
+        "recall@1": 0.6667,
+        "precision@1": 0.6667,
+        "ndcg@1": 0.6667,
+        "recall@3": 0.6667,
+        "precision@3": 0.2222,
+        "ndcg@3": 0.6667,
+        "recall@5": 0.6667,
+        "precision@5": 0.1333,
+        "ndcg@5": 0.6667,
+        "recall@10": 1.0,
+        "precision@10": 0.1,
+        "ndcg@10": 0.7854,
+        "mrr@10": 0.7222
+      }
+    },
+    "acronym_paraphrase": {
+      "bm25": {
+        "recall@1": 0.0,
+        "precision@1": 0.0,
+        "ndcg@1": 0.0,
+        "recall@3": 1.0,
+        "precision@3": 0.3333,
+        "ndcg@3": 0.6309,
+        "recall@5": 1.0,
+        "precision@5": 0.2,
+        "ndcg@5": 0.6309,
+        "recall@10": 1.0,
+        "precision@10": 0.1,
+        "ndcg@10": 0.6309,
+        "mrr@10": 0.5
+      }
+    },
+    "hard_negative": {
+      "bm25": {
+        "recall@1": 1.0,
+        "precision@1": 1.0,
+        "ndcg@1": 1.0,
+        "recall@3": 1.0,
+        "precision@3": 0.3333,
+        "ndcg@3": 1.0,
+        "recall@5": 1.0,
+        "precision@5": 0.2,
+        "ndcg@5": 1.0,
+        "recall@10": 1.0,
+        "precision@10": 0.1,
+        "ndcg@10": 1.0,
+        "mrr@10": 1.0
+      }
+    },
+    "out_of_scope": {
+      "bm25": {
+        "recall@1": 0.0,
+        "precision@1": 0.0,
+        "ndcg@1": 0.0,
+        "recall@3": 0.0,
+        "precision@3": 0.0,
+        "ndcg@3": 0.0,
+        "recall@5": 0.0,
+        "precision@5": 0.0,
+        "ndcg@5": 0.0,
+        "recall@10": 0.0,
+        "precision@10": 0.0,
+        "ndcg@10": 0.0,
+        "mrr@10": 0.0
+      }
+    },
+    "ambiguous": {
+      "bm25": {
+        "recall@1": 0.1667,
+        "precision@1": 0.5,
+        "ndcg@1": 0.5,
+        "recall@3": 0.1667,
+        "precision@3": 0.1667,
+        "ndcg@3": 0.2346,
+        "recall@5": 0.6667,
+        "precision@5": 0.3,
+        "ndcg@5": 0.4853,
+        "recall@10": 0.6667,
+        "precision@10": 0.15,
+        "ndcg@10": 0.4853,
+        "mrr@10": 0.625
+      }
+    },
+    "contradictory": {
+      "bm25": {
+        "recall@1": 0.5,
+        "precision@1": 1.0,
+        "ndcg@1": 1.0,
+        "recall@3": 0.5,
+        "precision@3": 0.3333,
+        "ndcg@3": 0.6131,
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.8772,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.8772,
+        "mrr@10": 1.0
+      }
+    },
+    "multi_document": {
+      "bm25": {
+        "recall@1": 0.5,
+        "precision@1": 1.0,
+        "ndcg@1": 1.0,
+        "recall@3": 1.0,
+        "precision@3": 0.6667,
+        "ndcg@3": 0.9197,
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.9197,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.9197,
+        "mrr@10": 1.0
+      }
+    },
+    "near_miss": {
+      "bm25": {
+        "recall@1": 1.0,
+        "precision@1": 1.0,
+        "ndcg@1": 1.0,
+        "recall@3": 1.0,
+        "precision@3": 0.3333,
+        "ndcg@3": 1.0,
+        "recall@5": 1.0,
+        "precision@5": 0.2,
+        "ndcg@5": 1.0,
+        "recall@10": 1.0,
+        "precision@10": 0.1,
+        "ndcg@10": 1.0,
+        "mrr@10": 1.0
+      }
+    }
+  },
+  "unanswerable_retrieval": {
+    "queries_with_supporting_passage_labels": 6,
+    "queries_without_supporting_passage_labels": 4,
+    "note": "Retrieving a labeled passage does not make an incomplete, ambiguous, contradictory, or out-of-scope question answerable."
+  },
+  "queries": [
+    {
+      "id": "Q01",
+      "question": "How often can eligible staff work from home, and whose sign-off is needed?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "HR-01"
+      ],
+      "expected_citations": [
+        "HR-01"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "HR-01",
+          "RE-05",
+          "HR-05",
+          "HR-06",
+          "IT-05",
+          "HR-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q02",
+      "question": "How much yearly vacation do full-time employees get, and what notice is expected?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "HR-02"
+      ],
+      "expected_citations": [
+        "HR-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "HR-02",
+          "HR-01",
+          "IT-06",
+          "IT-02",
+          "HR-06",
+          "TR-03",
+          "TR-05"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q03",
+      "question": "Compare paid leave duration for primary and secondary parents.",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "HR-03"
+      ],
+      "expected_citations": [
+        "HR-03"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "HR-03",
+          "HR-04",
+          "HR-02",
+          "PO-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q04",
+      "question": "What is the standard annual leave allowance for contractors?",
+      "answerable": false,
+      "case_type": "incomplete",
+      "relevant_passage_ids": [
+        "HR-04"
+      ],
+      "expected_citations": [],
+      "ranked_passage_ids": {
+        "bm25": [
+          "HR-04",
+          "HR-02",
+          "HR-03",
+          "TR-03",
+          "FI-05",
+          "TR-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q05",
+      "question": "What home office equipment benefit can employees claim and how often?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "HR-05"
+      ],
+      "expected_citations": [
+        "HR-05"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "HR-05",
+          "FI-05",
+          "HR-01",
+          "HR-06",
+          "TR-03",
+          "TR-05"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q06",
+      "question": "For a highest-priority outage, what is the acknowledgement deadline and update cadence?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "IT-01"
+      ],
+      "expected_citations": [
+        "IT-01"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "IT-01",
+          "NS-02",
+          "HR-06"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q07",
+      "question": "Summarize production database RPO and RTO targets.",
+      "answerable": true,
+      "case_type": "acronym_paraphrase",
+      "relevant_passage_ids": [
+        "IT-02"
+      ],
+      "expected_citations": [
+        "IT-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "IT-06",
+          "IT-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 0.6309297535714575,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 0.6309297535714575,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 0.6309297535714575,
+          "mrr@10": 0.5
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q08",
+      "question": "What immediate steps are required after a leaked access token?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "IT-03"
+      ],
+      "expected_citations": [
+        "IT-03"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "IT-03",
+          "TR-05",
+          "NS-03",
+          "FA-04",
+          "IT-05",
+          "HR-06",
+          "PO-05",
+          "RE-02",
+          "PO-02",
+          "FI-01",
+          "FI-04",
+          "FA-02",
+          "HR-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q09",
+      "question": "How soon should a critical vulnerability be triaged?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "IT-04"
+      ],
+      "expected_citations": [
+        "IT-04"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "IT-04"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q10",
+      "question": "What authentication is required for staff connecting remotely?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "IT-05"
+      ],
+      "expected_citations": [
+        "IT-05"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "IT-05",
+          "TR-05",
+          "HR-06",
+          "HR-01",
+          "HR-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q11",
+      "question": "What is production's exact recovery point and recovery time?",
+      "answerable": true,
+      "case_type": "hard_negative",
+      "relevant_passage_ids": [
+        "IT-02"
+      ],
+      "expected_citations": [
+        "IT-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "IT-02",
+          "IT-06",
+          "IT-05",
+          "HR-02",
+          "HR-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q12",
+      "question": "Which cloud vendor stores production backups?",
+      "answerable": false,
+      "case_type": "out_of_scope",
+      "relevant_passage_ids": [],
+      "expected_citations": [],
+      "ranked_passage_ids": {
+        "bm25": [
+          "PO-02",
+          "NS-01",
+          "IT-02",
+          "IT-06"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 0.0,
+          "precision@3": 0.0,
+          "ndcg@3": 0.0,
+          "recall@5": 0.0,
+          "precision@5": 0.0,
+          "ndcg@5": 0.0,
+          "recall@10": 0.0,
+          "precision@10": 0.0,
+          "ndcg@10": 0.0,
+          "mrr@10": 0.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q13",
+      "question": "Which airfare class is normal and when can premium economy be used?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "TR-01"
+      ],
+      "expected_citations": [
+        "TR-01"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "TR-01",
+          "TR-03"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q14",
+      "question": "What is the meal allowance cap and how quickly do large-expense receipts need filing?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "TR-02"
+      ],
+      "expected_citations": [
+        "TR-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "TR-02",
+          "HR-04",
+          "IT-06",
+          "FI-01",
+          "FI-05"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q15",
+      "question": "When is a traveler allowed to reserve a non-compact rental vehicle?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "TR-03"
+      ],
+      "expected_citations": [
+        "TR-03"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "TR-03"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q16",
+      "question": "How early do international travelers need to send passport and visa details?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "TR-04"
+      ],
+      "expected_citations": [
+        "TR-04"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "TR-04",
+          "IT-06"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q17",
+      "question": "Are preferred seat charges reimbursed?",
+      "answerable": true,
+      "case_type": "hard_negative",
+      "relevant_passage_ids": [
+        "TR-05"
+      ],
+      "expected_citations": [
+        "TR-05"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "TR-05"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q18",
+      "question": "Who can authorize a purchase above five thousand dollars?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "PO-01"
+      ],
+      "expected_citations": [
+        "PO-01"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "PO-01",
+          "TR-02",
+          "HR-02",
+          "HR-05",
+          "FI-05",
+          "PO-02",
+          "PO-04",
+          "FI-04",
+          "PO-03"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q19",
+      "question": "For how long do we keep successful invoices and rejected vendor bids?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "PO-02"
+      ],
+      "expected_citations": [
+        "PO-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "PO-02",
+          "IT-06",
+          "FI-04"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q20",
+      "question": "What details must a buyer provide before a purchase can be raised?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "PO-03"
+      ],
+      "expected_citations": [
+        "PO-03"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "PO-01",
+          "PO-04",
+          "IT-05",
+          "TR-02",
+          "PO-02",
+          "FI-04",
+          "PO-03",
+          "RE-01",
+          "TR-04",
+          "FI-05",
+          "RE-03",
+          "HR-03",
+          "HR-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 0.0,
+          "precision@3": 0.0,
+          "ndcg@3": 0.0,
+          "recall@5": 0.0,
+          "precision@5": 0.0,
+          "ndcg@5": 0.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 0.3333333333333333,
+          "mrr@10": 0.14285714285714285
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q21",
+      "question": "What checks must a new supplier pass before the first order?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "PO-04"
+      ],
+      "expected_citations": [
+        "PO-04"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "PO-04",
+          "FI-04",
+          "PO-01",
+          "IT-05",
+          "PO-03",
+          "TR-02",
+          "RE-01",
+          "TR-04",
+          "FI-05",
+          "RE-03",
+          "HR-03",
+          "HR-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q22",
+      "question": "What approval threshold applies?",
+      "answerable": false,
+      "case_type": "ambiguous",
+      "relevant_passage_ids": [
+        "PO-01",
+        "TR-01"
+      ],
+      "expected_citations": [],
+      "ranked_passage_ids": {
+        "bm25": [
+          "RE-01",
+          "HR-05",
+          "PO-03",
+          "TR-01",
+          "PO-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 0.0,
+          "precision@3": 0.0,
+          "ndcg@3": 0.0,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "ndcg@5": 0.5012658353418871,
+          "recall@10": 1.0,
+          "precision@10": 0.2,
+          "ndcg@10": 0.5012658353418871,
+          "mrr@10": 0.25
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q23",
+      "question": "How large is the solar installation and how much electricity did it generate in 2025?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "EN-01"
+      ],
+      "expected_citations": [
+        "EN-01"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "EN-01",
+          "EN-02",
+          "EN-05"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q24",
+      "question": "When does campus power demand peak and what is the battery's usable capacity?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "EN-02"
+      ],
+      "expected_citations": [
+        "EN-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "EN-02",
+          "EN-01",
+          "EN-05",
+          "EN-04",
+          "FA-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q25",
+      "question": "How often are environmental readings sent, and what triggers an alert?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "EN-03"
+      ],
+      "expected_citations": [
+        "EN-03"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "EN-03",
+          "FI-04",
+          "NS-02",
+          "IT-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q26",
+      "question": "How much did the heat-pump project reduce winter gas use?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "EN-04"
+      ],
+      "expected_citations": [
+        "EN-04"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "EN-04",
+          "IT-05",
+          "FA-03"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q27",
+      "question": "What is the nameplate capacity of the solar array?",
+      "answerable": true,
+      "case_type": "hard_negative",
+      "relevant_passage_ids": [
+        "EN-01"
+      ],
+      "expected_citations": [
+        "EN-01"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "EN-01",
+          "EN-05"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q28",
+      "question": "What is the campus wind turbine's annual output?",
+      "answerable": false,
+      "case_type": "out_of_scope",
+      "relevant_passage_ids": [],
+      "expected_citations": [],
+      "ranked_passage_ids": {
+        "bm25": [
+          "EN-05",
+          "HR-04",
+          "HR-02",
+          "EN-01",
+          "EN-02",
+          "EN-04",
+          "FA-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 0.0,
+          "precision@3": 0.0,
+          "ndcg@3": 0.0,
+          "recall@5": 0.0,
+          "precision@5": 0.0,
+          "ndcg@5": 0.0,
+          "recall@10": 0.0,
+          "precision@10": 0.0,
+          "ndcg@10": 0.0,
+          "mrr@10": 0.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q29",
+      "question": "How quickly does facilities respond to urgent versus routine requests?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "FA-01"
+      ],
+      "expected_citations": [
+        "FA-01"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "FA-01",
+          "PO-03",
+          "FA-05",
+          "NS-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q30",
+      "question": "How many evacuation exercises happen per year?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "FA-02"
+      ],
+      "expected_citations": [
+        "FA-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "FA-02",
+          "TR-02",
+          "FI-05",
+          "EN-01",
+          "HR-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q31",
+      "question": "What indoor temperature range is normally maintained while rooms are occupied?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "FA-03"
+      ],
+      "expected_citations": [
+        "FA-03"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "FA-03",
+          "EN-03",
+          "FA-05"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q32",
+      "question": "What should someone do if their building badge goes missing?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "FA-04"
+      ],
+      "expected_citations": [
+        "FA-04"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "FA-04",
+          "EN-03",
+          "FI-02",
+          "IT-06",
+          "FA-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q33",
+      "question": "What is the currently authoritative North Annex office temperature range?",
+      "answerable": false,
+      "case_type": "contradictory",
+      "relevant_passage_ids": [
+        "FA-03",
+        "FA-05"
+      ],
+      "expected_citations": [],
+      "ranked_passage_ids": {
+        "bm25": [
+          "FA-05",
+          "HR-05",
+          "EN-03",
+          "FA-03"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 0.5,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 0.6131471927654584,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "ndcg@5": 0.8772153153380493,
+          "recall@10": 1.0,
+          "precision@10": 0.2,
+          "ndcg@10": 0.8772153153380493,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q34",
+      "question": "When must a study receive ethics approval?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "RE-01"
+      ],
+      "expected_citations": [
+        "RE-01"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "RE-01",
+          "RE-05",
+          "IT-05",
+          "RE-02",
+          "FA-01",
+          "HR-02",
+          "RE-03",
+          "TR-02",
+          "HR-05",
+          "PO-03",
+          "TR-01",
+          "PO-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q35",
+      "question": "For how long after a study ends are consent records retained?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "RE-02"
+      ],
+      "expected_citations": [
+        "RE-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "RE-02",
+          "PO-02",
+          "RE-05",
+          "NS-03",
+          "IT-04",
+          "PO-04",
+          "RE-03",
+          "HR-06",
+          "PO-05",
+          "FI-01",
+          "FI-04",
+          "FA-02",
+          "HR-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q36",
+      "question": "What safeguards apply before research data is shared outside the team?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "RE-03"
+      ],
+      "expected_citations": [
+        "RE-03"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "RE-03",
+          "RE-01",
+          "IT-06",
+          "RE-02",
+          "RE-04",
+          "TR-04",
+          "PO-04",
+          "FI-05",
+          "HR-03",
+          "HR-02",
+          "PO-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q37",
+      "question": "How soon should an accidental participant-data disclosure be escalated?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "RE-04"
+      ],
+      "expected_citations": [
+        "RE-04"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "RE-04",
+          "RE-01",
+          "RE-02",
+          "RE-03"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q38",
+      "question": "What exact storage location is required for all research data?",
+      "answerable": false,
+      "case_type": "incomplete",
+      "relevant_passage_ids": [
+        "RE-03"
+      ],
+      "expected_citations": [],
+      "ranked_passage_ids": {
+        "bm25": [
+          "RE-01",
+          "EN-02",
+          "TR-05",
+          "RE-02",
+          "RE-04",
+          "RE-03"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 0.0,
+          "precision@3": 0.0,
+          "ndcg@3": 0.0,
+          "recall@5": 0.0,
+          "precision@5": 0.0,
+          "ndcg@5": 0.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 0.3562071871080222,
+          "mrr@10": 0.16666666666666666
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q39",
+      "question": "What deadline applies to employee expense claims, and how long must paid invoices be kept?",
+      "answerable": true,
+      "case_type": "multi_document",
+      "relevant_passage_ids": [
+        "FI-01",
+        "PO-02"
+      ],
+      "expected_citations": [
+        "FI-01",
+        "PO-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "FI-01",
+          "FI-05",
+          "PO-02",
+          "IT-05",
+          "FI-04",
+          "HR-03",
+          "TR-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.6666666666666666,
+          "ndcg@3": 0.9197207891481876,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "ndcg@5": 0.9197207891481876,
+          "recall@10": 1.0,
+          "precision@10": 0.2,
+          "ndcg@10": 0.9197207891481876,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q40",
+      "question": "When is monthly payroll deposited?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "FI-02"
+      ],
+      "expected_citations": [
+        "FI-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "FI-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q41",
+      "question": "How often are departmental forecasts revised, and how should budget differences be explained?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "FI-03"
+      ],
+      "expected_citations": [
+        "FI-03"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "FI-03"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q42",
+      "question": "What must appear on a vendor bill and when is it due for payment?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "FI-04"
+      ],
+      "expected_citations": [
+        "FI-04"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "PO-02",
+          "FI-04",
+          "IT-05",
+          "TR-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 0.6309297535714575,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 0.6309297535714575,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 0.6309297535714575,
+          "mrr@10": 0.5
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q43",
+      "question": "What is the maximum ordinary expense claim and what happens for a larger claim?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "FI-05"
+      ],
+      "expected_citations": [
+        "FI-05"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "FI-05",
+          "TR-03",
+          "FI-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q44",
+      "question": "What is the maximum reimbursement limit?",
+      "answerable": false,
+      "case_type": "ambiguous",
+      "relevant_passage_ids": [
+        "HR-05",
+        "FI-05",
+        "TR-02"
+      ],
+      "expected_citations": [],
+      "ranked_passage_ids": {
+        "bm25": [
+          "FI-05"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.3333333333333333,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 0.3333333333333333,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 0.46927872602275644,
+          "recall@5": 0.3333333333333333,
+          "precision@5": 0.2,
+          "ndcg@5": 0.46927872602275644,
+          "recall@10": 0.3333333333333333,
+          "precision@10": 0.1,
+          "ndcg@10": 0.46927872602275644,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q45",
+      "question": "How many annual leave days do full-time employees receive?",
+      "answerable": true,
+      "case_type": "near_miss",
+      "relevant_passage_ids": [
+        "HR-02"
+      ],
+      "expected_citations": [
+        "HR-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "HR-02",
+          "HR-04",
+          "HR-01",
+          "HR-06",
+          "FA-01",
+          "HR-03",
+          "IT-06",
+          "IT-02",
+          "TR-03",
+          "TR-05",
+          "PO-05",
+          "TR-04",
+          "FI-01",
+          "FI-04",
+          "NS-01",
+          "TR-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q46",
+      "question": "What is the weekly allowance for meal days?",
+      "answerable": false,
+      "case_type": "incomplete",
+      "relevant_passage_ids": [
+        "TR-02"
+      ],
+      "expected_citations": [],
+      "ranked_passage_ids": {
+        "bm25": [
+          "TR-02",
+          "HR-04",
+          "HR-02",
+          "HR-06",
+          "PO-05",
+          "TR-04",
+          "FI-01",
+          "FI-04",
+          "NS-01",
+          "FA-01",
+          "HR-01"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q47",
+      "question": "What was Northstar Learning Lab's annual revenue?",
+      "answerable": false,
+      "case_type": "out_of_scope",
+      "relevant_passage_ids": [],
+      "expected_citations": [],
+      "ranked_passage_ids": {
+        "bm25": [
+          "NS-01",
+          "HR-04",
+          "NS-02",
+          "HR-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 0.0,
+          "precision@3": 0.0,
+          "ndcg@3": 0.0,
+          "recall@5": 0.0,
+          "precision@5": 0.0,
+          "ndcg@5": 0.0,
+          "recall@10": 0.0,
+          "precision@10": 0.0,
+          "ndcg@10": 0.0,
+          "mrr@10": 0.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q48",
+      "question": "How long are Northstar Learning Lab backups kept?",
+      "answerable": true,
+      "case_type": "paraphrase",
+      "relevant_passage_ids": [
+        "NS-01"
+      ],
+      "expected_citations": [
+        "NS-01"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "NS-01",
+          "NS-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q49",
+      "question": "For a P1 Northstar platform incident, how quickly is the alert acknowledged and how often is there an update?",
+      "answerable": true,
+      "case_type": "multi_fact",
+      "relevant_passage_ids": [
+        "NS-02"
+      ],
+      "expected_citations": [
+        "NS-02"
+      ],
+      "ranked_passage_ids": {
+        "bm25": [
+          "NS-02",
+          "NS-01",
+          "IT-01",
+          "HR-06"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333333333333333,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "ndcg@5": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "ndcg@10": 1.0,
+          "mrr@10": 1.0
+        }
+      },
+      "cross_encoder_scores": {}
+    },
+    {
+      "id": "Q50",
+      "question": "What is Northstar Learning Lab's net profit margin?",
+      "answerable": false,
+      "case_type": "out_of_scope",
+      "relevant_passage_ids": [],
+      "expected_citations": [],
+      "ranked_passage_ids": {
+        "bm25": [
+          "NS-01",
+          "NS-02"
+        ]
+      },
+      "metrics_against_supporting_passages": {
+        "bm25": {
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 0.0,
+          "precision@3": 0.0,
+          "ndcg@3": 0.0,
+          "recall@5": 0.0,
+          "precision@5": 0.0,
+          "ndcg@5": 0.0,
+          "recall@10": 0.0,
+          "precision@10": 0.0,
+          "ndcg@10": 0.0,
+          "mrr@10": 0.0
+        }
+      },
+      "cross_encoder_scores": {}
+    }
+  ],
+  "limitations": [
+    "All documents and questions are fictional and manually authored; labels are not independently adjudicated.",
+    "A single small corpus cannot represent real PDFs, chunk boundaries, OCR errors, or production query distributions.",
+    "Metrics measure retrieval of labeled supporting passages, not answer correctness or abstention quality.",
+    "The exact local models and configured reranker are recorded; results are not claims about other providers or models."
+  ]
+}

@@ -64,6 +64,56 @@ def test_upload_list_query_and_delete_document(client):
     assert client.delete(f"/api/v1/documents/{info['id']}").status_code == 204
     assert client.get(f"/api/v1/documents/{info['id']}").status_code == 404
 
+def test_concurrent_duplicate_upload_recovers_when_unique_conflict_occurs_at_flush(client, monkeypatch):
+    from sqlalchemy.orm import Session
+    from documind import api
+    from documind.db import SessionLocal
+    from documind.models import Document
+    from documind.services.ingestion import sha256_bytes
+
+    pdf = fitz.open()
+    pdf.new_page().insert_text((72, 72), "Concurrent duplicate upload recovery test.")
+    payload = pdf.tobytes()
+    pdf.close()
+    digest = sha256_bytes(payload)
+    original_flush = Session.flush
+    injected = False
+
+    def race_at_flush(session, objects=None):
+        nonlocal injected
+        if not injected and session.info.get("inject_duplicate_race"):
+            injected = True
+            with SessionLocal() as competing:
+                competing.add(Document(filename="race-winner.pdf", sha256=digest, page_count=1))
+                competing.commit()
+        return original_flush(session, objects)
+
+    monkeypatch.setattr(Session, "flush", race_at_flush)
+
+    def competing_request_session():
+        db = SessionLocal()
+        db.info["inject_duplicate_race"] = True
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[api.get_db] = competing_request_session
+    try:
+        response = client.post(
+            "/api/v1/documents",
+            files={"file": ("raced-upload.pdf", payload, "application/pdf")},
+        )
+        assert response.status_code == 201
+        result = response.json()
+        assert result["duplicate"] is True
+        assert result["filename"] == "race-winner.pdf"
+    finally:
+        app.dependency_overrides.pop(api.get_db, None)
+        with SessionLocal() as cleanup:
+            cleanup.query(Document).filter_by(sha256=digest).delete()
+            cleanup.commit()
+
 def test_query_exposes_only_cited_evidence_as_supporting_sources(client, monkeypatch):
     from documind import api
     from documind.services.answering import AnswerDecision
@@ -100,6 +150,31 @@ def test_query_empty_document_filter_is_no_evidence(client):
 def test_query_rejects_unknown_document_filter(client):
     response = client.post("/api/v1/query", json={"question": "where is this?", "document_ids": [999999]})
     assert response.status_code == 404
+
+@pytest.mark.parametrize(
+    ("error_type", "expected_status", "expected_detail"),
+    [
+        ("configuration", 503, "OPENAI_API_KEY is required"),
+        ("provider", 502, "Embedding provider timed out"),
+    ],
+)
+def test_query_returns_actionable_embedding_provider_errors(client, monkeypatch, error_type, expected_status, expected_detail):
+    from documind import api
+    from documind.services.embeddings import EmbeddingConfigurationError, EmbeddingProviderError
+
+    error = (
+        EmbeddingConfigurationError("OPENAI_API_KEY is required for OpenAI embeddings")
+        if error_type == "configuration"
+        else EmbeddingProviderError("Embedding provider timed out")
+    )
+
+    def fail_retrieval(*_args, **_kwargs):
+        raise error
+
+    monkeypatch.setattr(api, "retrieve", fail_retrieval)
+    response = client.post("/api/v1/query", json={"question": "annual leave policy"})
+    assert response.status_code == expected_status
+    assert expected_detail in response.json()["detail"]
 
 def test_document_scope_delete_and_other_document_persistence(client):
     def pdf_with(text):

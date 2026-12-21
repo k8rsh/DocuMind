@@ -16,7 +16,7 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 (Invoke-WebRequest http://127.0.0.1:8501/ -UseBasicParsing).StatusCode
 ```
 
-Expected checks: `docker compose config` exits successfully; both services show running/healthy; the API health response contains `"status": "ok"`; Streamlit responds with HTTP 200. Open `http://127.0.0.1:8501`, upload `demo/sample_docs/incident_playbook.pdf`, ask “What are production's recovery point and recovery time targets?”, inspect the candidate passages, then delete the test document if the API is using a disposable database. Capture container logs and exact results in `VERIFICATION.md`. Stop with `docker compose down` after testing if the containers are not needed.
+Expected checks: `docker compose config` exits successfully; both services show running (the API has a health check); the API health response contains `"status": "ok"`; Streamlit responds with HTTP 200. Both host ports should be bound only to `127.0.0.1` because this app has no authentication. Open `http://127.0.0.1:8501`, upload `demo/sample_docs/incident_playbook.pdf`, ask “What are production's recovery point and recovery time targets?”, inspect the candidate passages, then delete the test document if the API is using a disposable database. Capture container logs and exact results in `VERIFICATION.md`. Stop with `docker compose down` after testing if the containers are not needed.
 
 ## Live OpenAI embeddings and answer generation
 

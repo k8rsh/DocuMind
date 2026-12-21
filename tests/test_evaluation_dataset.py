@@ -1,4 +1,6 @@
 import json
+import sys
+import pytest
 from scripts.evaluate_dataset import DATASET_PATH, measure
 
 
@@ -22,3 +24,37 @@ def test_metrics_handle_multiple_relevant_passages():
     assert metrics["recall@3"] == 1.0
     assert metrics["precision@3"] == 2 / 3
     assert metrics["mrr@10"] == 1.0
+
+
+def test_lexical_evaluation_reports_only_bm25_with_reproducibility_metadata(tmp_path, monkeypatch):
+    from scripts import evaluate_dataset
+
+    output = tmp_path / "lexical-results.json"
+    monkeypatch.setattr(sys, "argv", ["evaluate_dataset", "--lexical-only", "--output", str(output)])
+    assert evaluate_dataset.main() == 0
+
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert set(result["macro_metrics_answerable"]) == {"bm25"}
+    assert result["run_provenance"]["mode"] == "lexical-only"
+    assert len(result["run_provenance"]["dataset_sha256"]) == 64
+    assert len(result["run_provenance"]["requirements_lock_sha256"]) == 64
+    assert result["run_provenance"]["reranker_provider"] == "disabled-by-lexical-only"
+
+
+def test_explicit_reranker_failure_stops_full_benchmark_instead_of_claiming_fallback(tmp_path, monkeypatch):
+    from scripts import evaluate_dataset
+    from documind.config import settings
+    from documind.services.reranking import RerankerProviderError
+
+    output = tmp_path / "must-not-report-cross-encoder.json"
+    monkeypatch.setattr(sys, "argv", ["evaluate_dataset", "--output", str(output)])
+    monkeypatch.setattr(evaluate_dataset, "embed_texts", lambda texts: [[1.0, 0.0] for _ in texts])
+    monkeypatch.setattr(settings, "reranker_provider", "fastembed")
+
+    def fail_reranking(*_args, **_kwargs):
+        raise RerankerProviderError("explicit reranker failed")
+
+    monkeypatch.setattr(evaluate_dataset, "rerank", fail_reranking)
+    with pytest.raises(RerankerProviderError, match="explicit reranker failed"):
+        evaluate_dataset.main()
+    assert not output.exists()

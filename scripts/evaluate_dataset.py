@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
+import hashlib
 import json
 import math
 from pathlib import Path
+import platform
 import sys
 from types import SimpleNamespace
 
@@ -45,6 +48,14 @@ def aggregate(records: list[dict]) -> dict:
     return {key: round(sum(row[key] for row in records) / len(records), 4) for key in records[0]}
 
 
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=RESULTS_PATH)
@@ -67,7 +78,7 @@ def main() -> int:
             raise RuntimeError("Embedding provider returned no vectors for benchmark questions")
         query_vectors = list(embedded_queries)
 
-    method_names = ("bm25", "hybrid_rrf", "hybrid_cross_encoder") if args.lexical_only else ("bm25", "dense", "hybrid_rrf", "hybrid_cross_encoder")
+    method_names = ("bm25",) if args.lexical_only else ("bm25", "dense", "hybrid_rrf", "hybrid_cross_encoder")
     method_records: dict[str, list[dict]] = {name: [] for name in method_names}
     case_records: dict[str, dict[str, list[dict]]] = {}
     details = []
@@ -80,11 +91,13 @@ def main() -> int:
             dense = sorted(((row, cosine(query_vector, vector_by_id[row.id])) for row in rows if cosine(query_vector, vector_by_id[row.id]) > 0), key=lambda pair: pair[1], reverse=True)
         fused = reciprocal_rank_fusion(lexical, dense)
         if args.lexical_only:
-            reranked, mode = fused[:settings.rerank_candidate_pool], "rrf-only"
+            reranked, mode = fused[:settings.rerank_candidate_pool], "lexical-only"
         else:
             try:
                 reranked, mode = rerank(question, fused[:settings.rerank_candidate_pool])
             except Exception:
+                if settings.reranker_provider == "fastembed":
+                    raise
                 reranked, mode = fused[:settings.rerank_candidate_pool], "rrf-fallback"
         rerank_modes[mode] = rerank_modes.get(mode, 0) + 1
         # Match production's bounded cross-encoder pool, keeping remaining RRF rows.
@@ -96,7 +109,7 @@ def main() -> int:
             "hybrid_cross_encoder": [row.dataset_id for row, _ in cross],
         }
         relevant = item["relevant_passage_ids"]
-        per_method = {name: measure(order, relevant) for name, order in rankings.items()}
+        per_method = {name: measure(rankings[name], relevant) for name in method_names}
         case_records.setdefault(item["case_type"], {name: [] for name in method_records})
         for name in method_records:
             case_records[item["case_type"]][name].append(per_method[name])
@@ -106,11 +119,23 @@ def main() -> int:
         details.append({
             "id": item["id"], "question": question, "answerable": item["answerable"], "case_type": item["case_type"],
             "relevant_passage_ids": relevant, "expected_citations": item["expected_citations"],
-            "ranked_passage_ids": rankings, "metrics_against_supporting_passages": per_method,
+            "ranked_passage_ids": {name: rankings[name] for name in method_names},
+            "metrics_against_supporting_passages": per_method,
             "cross_encoder_scores": {row.dataset_id: round(score, 6) for row, score in reranked} if mode == "cross-encoder" else {},
         })
 
     result = {
+        "run_provenance": {
+            "created_at_utc": datetime.now(timezone.utc).isoformat(),
+            "mode": "lexical-only" if args.lexical_only else "configured-providers",
+            "python_version": platform.python_version(),
+            "platform": sys.platform,
+            "dataset_sha256": sha256_file(DATASET_PATH),
+            "requirements_lock_sha256": sha256_file(ROOT / "requirements-lock.txt"),
+            "embedding_provider": settings.embedding_provider,
+            "embedding_model": model_id,
+            "reranker_provider": "disabled-by-lexical-only" if args.lexical_only else settings.reranker_provider,
+        },
         "dataset_version": dataset["version"], "passage_count": len(rows), "query_count": len(details),
         "answerable_query_count": sum(q["answerable"] for q in dataset["queries"]),
         "unanswerable_query_count": sum(not q["answerable"] for q in dataset["queries"]),
