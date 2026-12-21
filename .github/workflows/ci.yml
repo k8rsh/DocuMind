@@ -16,9 +16,9 @@ jobs:
     name: Python 3.12 tests, compile, and lint
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: sqlite:///${{ runner.temp }}/documind-ci-${{ github.run_id }}-${{ github.run_attempt }}.db
+      DATABASE_URL: sqlite:////tmp/documind-ci-${{ github.run_id }}-${{ github.run_attempt }}.db
       PYTHONDONTWRITEBYTECODE: "1"
-      PYTHONPYCACHEPREFIX: ${{ runner.temp }}/documind-pycache
+      PYTHONPYCACHEPREFIX: /tmp/documind-pycache
       EMBEDDING_PROVIDER: none
       ANSWER_PROVIDER: extractive
       RERANKER_PROVIDER: none
