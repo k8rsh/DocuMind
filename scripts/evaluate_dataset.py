@@ -63,7 +63,6 @@ def main() -> int:
     args = parser.parse_args()
     dataset = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
     rows = [SimpleNamespace(id=i + 1, dataset_id=p["id"], document_id=p["filename"], filename=p["filename"], page_number=p["page_number"], content=p["text"], embedding=None) for i, p in enumerate(dataset["passages"])]
-    id_map = {row.id: row.dataset_id for row in rows}
     vector_by_id: dict[int, list[float]] = {}
     model_id = None
     query_vectors: list[list[float] | None] = [None] * len(dataset["queries"])
