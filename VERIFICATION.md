@@ -5,7 +5,7 @@ Updated 2026-12-21. This snapshot records the current local feature branch and s
 ## VERIFIED
 
 - The published `main` branch remains at `a8444a8027dfea57fea70b66a3af5e1de89da63c`. Current work is on local `feature/complete-documind`; it has not been pushed or merged.
-- Full automated suite: **67 passed**, including regressions for duplicate-hash conflicts raised during SQLAlchemy flush, query-time embedding configuration/provider errors, explicit reranker failure in benchmark runs, configuration validation, and safe temporary live-test database handling.
+- Full automated suite: **68 passed** in the final review, including regressions for duplicate-hash conflicts raised during SQLAlchemy flush, query-time embedding configuration/provider errors, explicit and automatic reranker failure in benchmark runs, configuration validation, and safe temporary live-test database handling.
 - Python source compilation passed using the interpreter's in-memory `compile()` check. `pip check` reported no broken requirements. Ruff is not installed in the available Python environment, so Ruff linting is not verified.
 - The live verification script passed API and Streamlit HTTP/AppTest checks, including upload, parsing/chunking, duplicate detection, persistence after API restart, deletion, candidate/source separation, and Northstar revenue abstention.
 - Static Compose YAML parsing confirmed both `api` and `ui` services and loopback-only host port mappings. This is not a Docker build/runtime check.

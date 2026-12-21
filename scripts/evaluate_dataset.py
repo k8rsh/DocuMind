@@ -99,6 +99,12 @@ def main() -> int:
                 if settings.reranker_provider == "fastembed":
                     raise
                 reranked, mode = fused[:settings.rerank_candidate_pool], "rrf-fallback"
+        if not args.lexical_only and mode != "cross-encoder":
+            raise RuntimeError(
+                "Full benchmark comparison requires a cross-encoder result for every query; "
+                f"query {item['id']} used reranker mode {mode!r}. Configure a working "
+                "RERANKER_PROVIDER=fastembed, or use --lexical-only for the offline BM25 baseline."
+            )
         rerank_modes[mode] = rerank_modes.get(mode, 0) + 1
         # Match production's bounded cross-encoder pool, keeping remaining RRF rows.
         cross = reranked + fused[settings.rerank_candidate_pool:]

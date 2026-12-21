@@ -58,3 +58,22 @@ def test_explicit_reranker_failure_stops_full_benchmark_instead_of_claiming_fall
     with pytest.raises(RerankerProviderError, match="explicit reranker failed"):
         evaluate_dataset.main()
     assert not output.exists()
+
+
+def test_automatic_reranker_fallback_does_not_create_cross_encoder_metrics(tmp_path, monkeypatch):
+    from scripts import evaluate_dataset
+    from documind.config import settings
+
+    output = tmp_path / "must-not-report-fallback-as-cross-encoder.json"
+    monkeypatch.setattr(sys, "argv", ["evaluate_dataset", "--output", str(output)])
+    monkeypatch.setattr(evaluate_dataset, "embed_texts", lambda texts: [[1.0, 0.0] for _ in texts])
+    monkeypatch.setattr(settings, "reranker_provider", "auto")
+    monkeypatch.setattr(
+        evaluate_dataset,
+        "rerank",
+        lambda _question, candidates: (candidates, "rrf-fallback"),
+    )
+
+    with pytest.raises(RuntimeError, match="requires a cross-encoder result"):
+        evaluate_dataset.main()
+    assert not output.exists()
