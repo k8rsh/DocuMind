@@ -122,14 +122,15 @@ def handle_upload(uploaded_file: Any) -> None:
         )
     item = response.json()
     if item.get("duplicate"):
-        st.info(f"{item['filename']} is already in your library; existing entry was kept.")
+        st.session_state.library_notice = ("info", f"{item['filename']} is already in your library; existing entry was kept.")
     else:
-        st.success(
+        st.session_state.library_notice = (
+            "success",
             f"Added {item['filename']} · {item['page_count']} pages · "
-            f"{item['chunk_count']} passages"
+            f"{item['chunk_count']} passages",
         )
     if item.get("warning"):
-        st.warning(item["warning"])
+        st.session_state.library_warning = item["warning"]
     st.rerun()
 
 
@@ -166,7 +167,7 @@ def render_library(documents: list[dict[str, Any]]) -> None:
                         turn for turn in st.session_state.get("chat_turns", [])
                         if doc_id not in turn.get("document_ids", [])
                     ]
-                    st.sidebar.success(f"Deleted {document['filename']}.")
+                    st.session_state.library_notice = ("success", f"Deleted {document['filename']}.")
                     st.rerun()
                 except RuntimeError as exc:
                     st.sidebar.error(f"Delete failed: {exc}")
@@ -174,6 +175,14 @@ def render_library(documents: list[dict[str, Any]]) -> None:
 
 st.title("DocuMind")
 st.caption("Ask questions about your PDFs. Every response shows whether its passages support an answer.")
+
+notice = st.session_state.pop("library_notice", None)
+if notice:
+    level, message = notice
+    getattr(st.sidebar, level)(message)
+warning = st.session_state.pop("library_warning", None)
+if warning:
+    st.sidebar.warning(warning)
 
 if "chat_turns" not in st.session_state:
     st.session_state.chat_turns = []
@@ -186,7 +195,7 @@ with st.sidebar:
             "Choose a PDF", type=["pdf"], key="pdf-upload",
             help="PDF text is extracted and indexed by the local API.",
         )
-        if st.button("Add to library", type="primary", disabled=uploaded is None, use_container_width=True):
+        if st.button("Add to library", key="add-to-library", type="primary", disabled=uploaded is None, use_container_width=True):
             try:
                 handle_upload(uploaded)
             except RuntimeError as exc:

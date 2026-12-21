@@ -83,3 +83,30 @@ def test_frontend_withholds_answerable_result_without_validated_sources(monkeypa
     assert any("answer was withheld" in item.value.lower() for item in app.warning)
     assert not any("This claim must not be shown." in item.value for item in app.success)
     assert any("not verified as evidence" in item.label for item in app.expander)
+
+
+def test_frontend_upload_confirmation_survives_rerun(monkeypatch):
+    monkeypatch.setenv("API_BASE_URL", "http://frontend-test")
+
+    def fake_request(method: str, url: str, **_kwargs: Any) -> FakeResponse:
+        if method == "GET" and url.endswith("/api/v1/documents"):
+            return FakeResponse([])
+        if method == "POST" and url.endswith("/api/v1/documents"):
+            return FakeResponse({
+                "id": 8,
+                "filename": "new-policy.pdf",
+                "page_count": 3,
+                "chunk_count": 7,
+                "duplicate": False,
+                "warning": None,
+            }, status_code=201)
+        raise AssertionError(f"Unexpected frontend request: {method} {url}")
+
+    monkeypatch.setattr("requests.request", fake_request)
+    app_path = Path(__file__).resolve().parents[1] / "frontend" / "streamlit_app.py"
+    app = AppTest.from_file(app_path, default_timeout=20).run()
+    app.file_uploader[0].upload("new-policy.pdf", b"%PDF-1.4 mock upload").run()
+    app.button(key="add-to-library").click().run()
+
+    assert not app.exception
+    assert any("Added new-policy.pdf · 3 pages · 7 passages" in item.value for item in app.sidebar.success)
