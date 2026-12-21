@@ -23,7 +23,9 @@ services:
       OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4o-mini}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
-      - ./data:/app/data
+      - type: bind
+        source: "${DOCUMIND_DATA_DIR:-./data}"
+        target: /app/data
   ui:
     build: .
     command: ["streamlit", "run", "frontend/streamlit_app.py", "--server.address=0.0.0.0"]
