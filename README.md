@@ -235,5 +235,5 @@ See [the release validation runbook](docs/RELEASE_VALIDATION.md) for exact comma
 - First local model use needs network access and model cache space. RRF fallback is lexical-only if embeddings/reranker are unavailable.
 - SQLite and in-process vector scans fit a portfolio/single-user deployment, not large concurrent or tenant-isolated workloads.
 - Startup creates missing tables with SQLAlchemy `create_all`; there is no schema migration workflow yet. Back up the SQLite database before changing model/schema code.
-- There is no authentication, tenant isolation, malware scanning, or rate limiting. Place the service behind an authenticated gateway before public exposure.
+- There is no authentication or authorization: anyone who can reach the API can list, upload, read, query, embed, and delete documents. Compose binds ports to loopback, which limits network exposure on that host but does not protect against other local users or replace an authenticated gateway. There is no tenant isolation, request rate limiting, or malware scanning; do not expose the service publicly or upload untrusted sensitive files without adding those controls.
 - Exact quote provenance does not guarantee that a generated claim is entailed by its quote. The UI presents sources for user review.
