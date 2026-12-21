@@ -1,7 +1,7 @@
 import json
 import sys
 import pytest
-from scripts.evaluate_dataset import DATASET_PATH, measure
+from scripts.evaluate_dataset import DATASET_PATH, measure, summarize_latency
 
 
 def test_benchmark_labels_reference_existing_passages_and_expected_citations():
@@ -26,6 +26,11 @@ def test_metrics_handle_multiple_relevant_passages():
     assert metrics["mrr@10"] == 1.0
 
 
+def test_latency_summary_uses_nearest_rank_p95():
+    assert summarize_latency([4.0, 1.0, 3.0, 2.0]) == {"count": 4, "median_ms": 2.5, "p95_ms": 4.0}
+    assert summarize_latency([]) == {}
+
+
 def test_lexical_evaluation_reports_only_bm25_with_reproducibility_metadata(tmp_path, monkeypatch):
     from scripts import evaluate_dataset
 
@@ -39,6 +44,11 @@ def test_lexical_evaluation_reports_only_bm25_with_reproducibility_metadata(tmp_
     assert len(result["run_provenance"]["dataset_sha256"]) == 64
     assert len(result["run_provenance"]["requirements_lock_sha256"]) == 64
     assert result["run_provenance"]["reranker_provider"] == "disabled-by-lexical-only"
+    assert result["run_provenance"]["embedding_provider"] == "disabled-by-lexical-only"
+    assert result["latency_ms_per_query"]["bm25"]["count"] == result["query_count"]
+    assert result["resource_metrics"]["peak_traced_python_bytes"] > 0
+    assert "native model" in result["resource_metrics"]["note"]
+    assert all("bm25" in query["latency_ms_by_method"] for query in result["queries"])
 
 
 def test_explicit_reranker_failure_stops_full_benchmark_instead_of_claiming_fallback(tmp_path, monkeypatch):

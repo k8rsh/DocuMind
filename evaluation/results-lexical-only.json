@@ -1,12 +1,12 @@
 {
   "run_provenance": {
-    "created_at_utc": "2026-12-21T16:19:29.346250+00:00",
+    "created_at_utc": "2026-12-21T18:16:41.162776+00:00",
     "mode": "lexical-only",
     "python_version": "3.12.14",
     "platform": "win32",
     "dataset_sha256": "9c1d3d4583c1685b5a18802202d08f459e6480744b357ee92eed2d02e0e72748",
     "requirements_lock_sha256": "93f98a89f90caf1dcf72feea1efeed59b05bacdc0ee1cb4f5570e37bde1b8454",
-    "embedding_provider": "none",
+    "embedding_provider": "disabled-by-lexical-only",
     "embedding_model": null,
     "reranker_provider": "disabled-by-lexical-only"
   },
@@ -32,6 +32,18 @@
   "reranker_modes": {
     "lexical-only": 50
   },
+  "latency_ms_per_query": {
+    "bm25": {
+      "count": 50,
+      "median_ms": 3.744,
+      "p95_ms": 5.071
+    }
+  },
+  "resource_metrics": {
+    "peak_traced_python_bytes": 195295,
+    "note": "Tracing starts after embedding setup and measures query-ranking Python allocations only; native model, memory-mapped, and GPU allocations are excluded."
+  },
+  "latency_scope": "Per-query ranking stages; excludes batched embedding generation, model initialization/download, disk I/O, and process startup. Timings are single-run observations, not a performance guarantee.",
   "answerability_score_review": {},
   "macro_metrics_answerable": {
     "bm25": {
@@ -266,6 +278,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.884
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -307,6 +322,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.645
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -345,6 +363,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.451
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -382,6 +403,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.349
       },
       "cross_encoder_scores": {}
     },
@@ -423,6 +447,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 4.407
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -460,6 +487,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 4.378
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -495,6 +525,9 @@
           "ndcg@10": 0.6309297535714575,
           "mrr@10": 0.5
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 5.535
       },
       "cross_encoder_scores": {}
     },
@@ -543,6 +576,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 6.001
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -577,6 +613,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.819
       },
       "cross_encoder_scores": {}
     },
@@ -617,6 +656,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.979
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -656,6 +698,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 5.071
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -689,6 +734,9 @@
           "ndcg@10": 0.0,
           "mrr@10": 0.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.57
       },
       "cross_encoder_scores": {}
     },
@@ -725,6 +773,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.732
       },
       "cross_encoder_scores": {}
     },
@@ -765,6 +816,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.784
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -799,6 +853,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.614
       },
       "cross_encoder_scores": {}
     },
@@ -836,6 +893,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.93
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -870,6 +930,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.65
       },
       "cross_encoder_scores": {}
     },
@@ -914,6 +977,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.83
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -950,6 +1016,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.878
       },
       "cross_encoder_scores": {}
     },
@@ -998,6 +1067,9 @@
           "mrr@10": 0.14285714285714285
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.944
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1044,6 +1116,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 4.037
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1082,6 +1157,9 @@
           "mrr@10": 0.25
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.502
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1118,6 +1196,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.802
       },
       "cross_encoder_scores": {}
     },
@@ -1158,6 +1239,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 4.065
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1196,6 +1280,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.634
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1233,6 +1320,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.65
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1268,6 +1358,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.279
       },
       "cross_encoder_scores": {}
     },
@@ -1306,6 +1399,9 @@
           "mrr@10": 0.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.757
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1343,6 +1439,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.563
       },
       "cross_encoder_scores": {}
     },
@@ -1383,6 +1482,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.454
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1419,6 +1521,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.69
       },
       "cross_encoder_scores": {}
     },
@@ -1459,6 +1564,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.721
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1495,6 +1603,9 @@
           "ndcg@10": 0.8772153153380493,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.461
       },
       "cross_encoder_scores": {}
     },
@@ -1541,6 +1652,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.355
       },
       "cross_encoder_scores": {}
     },
@@ -1589,6 +1703,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.486
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1634,6 +1751,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.805
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1672,6 +1792,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.506
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1709,6 +1832,9 @@
           "ndcg@10": 0.3562071871080222,
           "mrr@10": 0.16666666666666666
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.567
       },
       "cross_encoder_scores": {}
     },
@@ -1753,6 +1879,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 4.061
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1788,6 +1917,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.806
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1822,6 +1954,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.92
       },
       "cross_encoder_scores": {}
     },
@@ -1861,6 +1996,9 @@
           "mrr@10": 0.5
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.82
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1898,6 +2036,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 4.057
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -1932,6 +2073,9 @@
           "ndcg@10": 0.46927872602275644,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.443
       },
       "cross_encoder_scores": {}
     },
@@ -1983,6 +2127,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.936
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -2026,6 +2173,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.42
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -2059,6 +2209,9 @@
           "ndcg@10": 0.0,
           "mrr@10": 0.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.32
       },
       "cross_encoder_scores": {}
     },
@@ -2095,6 +2248,9 @@
           "ndcg@10": 1.0,
           "mrr@10": 1.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.658
       },
       "cross_encoder_scores": {}
     },
@@ -2134,6 +2290,9 @@
           "mrr@10": 1.0
         }
       },
+      "latency_ms_by_method": {
+        "bm25": 3.933
+      },
       "cross_encoder_scores": {}
     },
     {
@@ -2165,6 +2324,9 @@
           "ndcg@10": 0.0,
           "mrr@10": 0.0
         }
+      },
+      "latency_ms_by_method": {
+        "bm25": 3.446
       },
       "cross_encoder_scores": {}
     }

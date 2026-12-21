@@ -8,7 +8,10 @@ import json
 import math
 from pathlib import Path
 import platform
+from statistics import median
 import sys
+import time
+import tracemalloc
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +51,18 @@ def aggregate(records: list[dict]) -> dict:
     return {key: round(sum(row[key] for row in records) / len(records), 4) for key in records[0]}
 
 
+def summarize_latency(samples_ms: list[float]) -> dict:
+    """Summarize observed per-query wall time using nearest-rank percentiles."""
+    ordered = sorted(samples_ms)
+    if not ordered:
+        return {}
+    return {
+        "count": len(ordered),
+        "median_ms": round(median(ordered), 3),
+        "p95_ms": round(ordered[max(0, math.ceil(len(ordered) * 0.95) - 1)], 3),
+    }
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as source:
@@ -77,27 +92,42 @@ def main() -> int:
             raise RuntimeError("Embedding provider returned no vectors for benchmark questions")
         query_vectors = list(embedded_queries)
 
+    tracemalloc.start()
     method_names = ("bm25",) if args.lexical_only else ("bm25", "dense", "hybrid_rrf", "hybrid_cross_encoder")
     method_records: dict[str, list[dict]] = {name: [] for name in method_names}
     case_records: dict[str, dict[str, list[dict]]] = {}
     details = []
+    latency_records: dict[str, list[float]] = {name: [] for name in method_names}
     rerank_modes: dict[str, int] = {}
     for item, query_vector in zip(dataset["queries"], query_vectors):
         question = item["question"]
+        stage_start = time.perf_counter()
         lexical = lexical_scores(question, rows)
+        bm25_ms = (time.perf_counter() - stage_start) * 1000
         dense: list[tuple[object, float]] = []
+        dense_start = time.perf_counter()
         if query_vector:
-            dense = sorted(((row, cosine(query_vector, vector_by_id[row.id])) for row in rows if cosine(query_vector, vector_by_id[row.id]) > 0), key=lambda pair: pair[1], reverse=True)
+            for row in rows:
+                score = cosine(query_vector, vector_by_id[row.id])
+                if score > 0:
+                    dense.append((row, score))
+            dense.sort(key=lambda pair: pair[1], reverse=True)
+        dense_ms = (time.perf_counter() - dense_start) * 1000 if query_vector else 0.0
+        fusion_start = time.perf_counter()
         fused = reciprocal_rank_fusion(lexical, dense)
+        fusion_ms = (time.perf_counter() - fusion_start) * 1000
+        rerank_ms = 0.0
         if args.lexical_only:
             reranked, mode = fused[:settings.rerank_candidate_pool], "lexical-only"
         else:
+            rerank_start = time.perf_counter()
             try:
                 reranked, mode = rerank(question, fused[:settings.rerank_candidate_pool])
             except Exception:
                 if settings.reranker_provider == "fastembed":
                     raise
                 reranked, mode = fused[:settings.rerank_candidate_pool], "rrf-fallback"
+            rerank_ms = (time.perf_counter() - rerank_start) * 1000
         if not args.lexical_only and mode != "cross-encoder":
             raise RuntimeError(
                 "Full benchmark comparison requires a cross-encoder result for every query; "
@@ -115,6 +145,15 @@ def main() -> int:
         }
         relevant = item["relevant_passage_ids"]
         per_method = {name: measure(rankings[name], relevant) for name in method_names}
+        latency_by_method = {"bm25": bm25_ms}
+        if not args.lexical_only:
+            latency_by_method.update({
+                "dense": dense_ms,
+                "hybrid_rrf": bm25_ms + dense_ms + fusion_ms,
+                "hybrid_cross_encoder": bm25_ms + dense_ms + fusion_ms + rerank_ms,
+            })
+        for name, elapsed_ms in latency_by_method.items():
+            latency_records[name].append(elapsed_ms)
         case_records.setdefault(item["case_type"], {name: [] for name in method_records})
         for name in method_records:
             case_records[item["case_type"]][name].append(per_method[name])
@@ -126,9 +165,12 @@ def main() -> int:
             "relevant_passage_ids": relevant, "expected_citations": item["expected_citations"],
             "ranked_passage_ids": {name: rankings[name] for name in method_names},
             "metrics_against_supporting_passages": per_method,
+            "latency_ms_by_method": {name: round(value, 3) for name, value in latency_by_method.items()},
             "cross_encoder_scores": {row.dataset_id: round(score, 6) for row, score in reranked} if mode == "cross-encoder" else {},
         })
 
+    _current_bytes, peak_traced_python_bytes = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
     result = {
         "run_provenance": {
             "created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -137,7 +179,7 @@ def main() -> int:
             "platform": sys.platform,
             "dataset_sha256": sha256_file(DATASET_PATH),
             "requirements_lock_sha256": sha256_file(ROOT / "requirements-lock.txt"),
-            "embedding_provider": settings.embedding_provider,
+            "embedding_provider": "disabled-by-lexical-only" if args.lexical_only else settings.embedding_provider,
             "embedding_model": model_id,
             "reranker_provider": "disabled-by-lexical-only" if args.lexical_only else settings.reranker_provider,
         },
@@ -147,6 +189,12 @@ def main() -> int:
         "case_types": sorted({q["case_type"] for q in dataset["queries"]}),
         "embedding_model": model_id, "reranker_model": settings.reranker_model,
         "reranker_modes": rerank_modes,
+        "latency_ms_per_query": {name: summarize_latency(samples) for name, samples in latency_records.items()},
+        "resource_metrics": {
+            "peak_traced_python_bytes": peak_traced_python_bytes,
+            "note": "Tracing starts after embedding setup and measures query-ranking Python allocations only; native model, memory-mapped, and GPU allocations are excluded.",
+        },
+        "latency_scope": "Per-query ranking stages; excludes batched embedding generation, model initialization/download, disk I/O, and process startup. Timings are single-run observations, not a performance guarantee.",
         "answerability_score_review": {},
         "macro_metrics_answerable": {name: aggregate(values) for name, values in method_records.items() if values},
         "macro_metrics_by_case_type": {case_type: {name: aggregate(values) for name, values in methods.items() if values} for case_type, methods in case_records.items()},
@@ -181,9 +229,11 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(f"Dataset: {len(rows)} passages, {len(details)} queries; dense model={model_id or 'disabled'}; reranker modes={rerank_modes}")
-    print("Method                 R@1    R@5    P@5    MRR@10   nDCG@5")
+    print("Method                 R@1    R@5    P@5    MRR@10   nDCG@5   median ms  p95 ms")
     for name, metrics in result["macro_metrics_answerable"].items():
-        print(f"{name:<22} {metrics['recall@1']:.3f}  {metrics['recall@5']:.3f}  {metrics['precision@5']:.3f}  {metrics['mrr@10']:.3f}    {metrics['ndcg@5']:.3f}")
+        latency = result["latency_ms_per_query"][name]
+        print(f"{name:<22} {metrics['recall@1']:.3f}  {metrics['recall@5']:.3f}  {metrics['precision@5']:.3f}  {metrics['mrr@10']:.3f}    {metrics['ndcg@5']:.3f}   {latency['median_ms']:>8.3f}  {latency['p95_ms']:>7.3f}")
+    print(f"Peak traced Python allocation: {peak_traced_python_bytes:,} bytes (native model allocations excluded)")
     print(f"Detailed per-query output: {args.output}")
     return 0
 
