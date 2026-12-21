@@ -30,11 +30,27 @@ def test_openai_embedding_vectors_are_sorted_by_index_and_validated(monkeypatch)
     monkeypatch.setattr(embeddings, "client_or_none", lambda: SimpleNamespace(embeddings=fake))
     assert embeddings.embed_texts(["first", "second"]) == [[1.0, 0.0], [0.0, 1.0]]
     assert fake.call["model"] == "mock-model"
+    assert fake.call["input"] == ["first", "second"]
+
+
+def test_empty_embedding_batch_does_not_initialize_provider(monkeypatch):
+    monkeypatch.setattr(settings, "embedding_provider", "openai")
+    monkeypatch.setattr(embeddings, "client_or_none", lambda: pytest.fail("client should not be created"))
+    assert embeddings.embed_texts([]) is None
+
+
+def test_explicit_openai_embedding_without_key_is_actionable(monkeypatch):
+    monkeypatch.setattr(settings, "embedding_provider", "openai")
+    monkeypatch.setattr(embeddings, "client_or_none", lambda: None)
+    with pytest.raises(embeddings.EmbeddingConfigurationError, match="OPENAI_API_KEY"):
+        embeddings.embed_texts(["text"])
 
 
 @pytest.mark.parametrize("data", [
     [SimpleNamespace(index=0, embedding=[1.0, 0.0])],
     [SimpleNamespace(index=0, embedding=[float("nan")])],
+    [SimpleNamespace(index=0, embedding=["not-a-number"]), SimpleNamespace(index=1, embedding=[1.0])],
+    [SimpleNamespace(index=0, embedding=[1.0]), SimpleNamespace(index=1, embedding=[1.0, 0.0])],
     [SimpleNamespace(index=0, embedding=[]), SimpleNamespace(index=1, embedding=[1.0])],
 ])
 def test_malformed_embedding_batches_raise_provider_error(data, monkeypatch):

@@ -109,6 +109,8 @@ docker compose --env-file .env.example -p documind-verification down
 
 Prerequisites: an owner-provided OpenAI project key with API access, available quota, billing configured as needed, and network access. Do not provide the key in chat or use a key from a screenshot.
 
+The automated suite mocks the OpenAI SDK boundary. It checks embedding request model/input, vector order and shape validation, configured SDK timeout/retry values, the Responses API strict JSON Schema request, missing-key behavior, provider exceptions, and invalid/unsupported answer output. These checks do not make an external request and are not live provider verification.
+
 1. In the local ignored .env, set OPENAI_API_KEY privately and set:
 
    ~~~dotenv

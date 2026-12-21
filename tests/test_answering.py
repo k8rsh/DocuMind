@@ -58,6 +58,19 @@ def test_valid_grounded_claim_renders_citation_and_structured_request(monkeypatc
     call = client.responses.calls[0]
     assert call["model"] == settings.openai_chat_model
     assert call["text"]["format"]["type"] == "json_schema"
+    assert call["text"]["format"]["strict"] is True
+    assert call["text"]["format"]["schema"]["required"] == ["abstain", "abstain_reason", "claims"]
+    assert "handbook.pdf — page 4" in call["input"]
+    assert "First decide whether" in call["instructions"]
+
+
+def test_auto_provider_without_credentials_abstains_without_claiming_sources(monkeypatch):
+    monkeypatch.setattr(settings, "answer_provider", "auto")
+    monkeypatch.setattr(answering, "client_or_none", lambda: None)
+    decision = answering.generate_answer("How much leave?", EVIDENCE)
+    assert decision.status == "unverified"
+    assert decision.mode == "no-answer"
+    assert decision.supporting_indices == ()
 
 
 def test_provider_abstention_returns_no_answer(monkeypatch):
