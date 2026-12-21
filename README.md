@@ -1,0 +1,233 @@
+# DocuMind — RAG Document Assistant
+
+DocuMind is a local-first document question-answering application. It validates and parses PDFs into page-aware chunks, stores them in SQLite, retrieves evidence with BM25 and optional dense embeddings, fuses ranked lists with reciprocal rank fusion (RRF), optionally reranks a bounded candidate pool with a FastEmbed cross-encoder, and answers with validated source quotations and citations.
+
+## Highlights
+
+- PDF signature/type and size checks, page-aware extraction, configurable overlap chunking, SHA-256 duplicate detection, persistent document lifecycle.
+- SQLite persistence for documents, chunks, embeddings, and metadata.
+- BM25 plus cosine ranking of model-matched vectors, combined through RRF. A genuine FastEmbed cross-encoder reranks candidates; automatic mode falls back to the RRF order if local weights are unavailable.
+- OpenAI or local FastEmbed embeddings; OpenAI Responses API answerability decisions and grounded claim generation when configured.
+- Search results are candidates, never automatically presented as supporting sources. Only validated citations from an answerable model response appear as supporting evidence. Missing providers, invalid output, or model abstention return a clear no-answer state and keep candidates separate.
+- FastAPI/OpenAPI and a Streamlit interface with document browsing, uploads, answer source display, and deletion.
+- Automated provider/error tests, a labeled retrieval benchmark, and an executable HTTP/frontend verification script.
+
+## Quick start
+
+Requires Python 3.12. Run these commands from the project root. The dependency lock is pinned for repeatable installs. The `.env` copy is conditional, so setup will not replace an existing local configuration.
+
+**Windows PowerShell:**
+
+```powershell
+py -3.12 -m venv .venv
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+```
+
+**macOS/Linux:**
+
+```bash
+python3.12 -m venv .venv
+if [ ! -f .env ]; then cp .env.example .env; fi
+.venv/bin/python -m pip install -r requirements-lock.txt
+```
+
+Open two terminals in the project root and start the backend and frontend separately.
+
+```powershell
+# Terminal 1 · Windows PowerShell
+.\.venv\Scripts\python.exe -m uvicorn documind.api:app --host 127.0.0.1 --port 8000
+
+# Terminal 2 · Windows PowerShell
+.\.venv\Scripts\python.exe -m streamlit run frontend\streamlit_app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+```bash
+# Terminal 1 · macOS/Linux
+.venv/bin/python -m uvicorn documind.api:app --host 127.0.0.1 --port 8000
+
+# Terminal 2 · macOS/Linux
+.venv/bin/python -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Open [the DocuMind interface](http://127.0.0.1:8501). The API is at [127.0.0.1:8000](http://127.0.0.1:8000), with interactive docs at [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). SQLite data is stored in `data/documind.db` by default.
+
+### Provider configuration
+
+`EMBEDDING_PROVIDER` is `auto`, `openai`, `local`, or `none`. Automatic mode uses OpenAI embeddings when a key exists, otherwise local FastEmbed; if local weights cannot be loaded, it continues in lexical mode. `ANSWER_PROVIDER` is `auto`, `openai`, or `extractive`. Automatic mode uses OpenAI answerability/answer generation when a key exists. Without an answer provider, DocuMind abstains and shows search matches only as unverified candidates; it does not copy them into an answer or label them supporting evidence. `extractive` retains this safe no-provider behavior. `RERANKER_PROVIDER` is `auto`, `fastembed`, or `none`; automatic mode tries the configured cross-encoder and preserves RRF order if loading fails. Explicit provider modes return a clear configuration/provider error instead of silently pretending the integration worked.
+
+Local model weights are fetched on first use from the configured Hugging Face model IDs. They require network access on first run and are cached by FastEmbed. OpenAI calls use configured timeout and retry limits. To use OpenAI, put `OPENAI_API_KEY` in the ignored `.env`; never commit it. API billing can apply. Without answer-provider credentials you can upload, retrieve, and inspect candidate passages; the app abstains from presenting a generated answer as verified.
+
+The exact real-provider verification procedure is in [the release validation runbook](docs/RELEASE_VALIDATION.md); it does not claim live OpenAI checks have passed.
+
+Use **Create embeddings** in the UI or `POST /api/v1/documents/{id}/embed` to index stored chunks. Embedding vectors include their provider/model identity; retrieval only compares vectors created by the currently selected model. BM25 remains available for all documents.
+
+## API reference
+
+Routes use `/api/v1`; FastAPI publishes the complete OpenAPI schema at `/openapi.json` and interactive docs at `/docs`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Liveness |
+| GET | `/api/v1/documents` | List documents |
+| POST | `/api/v1/documents` | Upload and parse a PDF (`file` multipart field) |
+| GET | `/api/v1/documents/{document_id}` | Read document and chunks |
+| DELETE | `/api/v1/documents/{document_id}` | Delete document and dependent chunks |
+| POST | `/api/v1/documents/{document_id}/embed` | Create/store vectors |
+| POST | `/api/v1/query` | Retrieve and answer a question |
+
+Upload a PDF with multipart field `file`. Query with:
+
+```json
+{"question":"How much annual leave is provided?","top_k":5}
+```
+
+An optional `document_ids` list restricts retrieval; an empty list searches no documents. The following is a field-layout illustration, not a captured provider result:
+
+```json
+{
+  "answer": "<answer or abstention message>",
+  "mode": "<llm or no-answer>",
+  "answerability": {"status": "<answerable | insufficient_evidence | ambiguous | contradictory | unverified>", "reason": "<reason code>"},
+  "sources": [],
+  "candidates": []
+}
+```
+
+`sources` contains only passages cited by a validated answer. `candidates` contains retrieval results and is never proof by itself. Citation labels such as `[1]` refer to the supporting-source list. Runtime validation checks source provenance and exact quote/claim wording; it cannot establish contextual entailment mathematically, so review the cited passage. Upload errors include 415 for non-PDF, 413 over the configured size limit, and 400 for malformed or unreadable PDFs. Unknown document IDs return 404; missing explicit-provider configuration returns 503.
+
+See the route table above for document listing, upload, read, delete, and embedding operations. Embedding the same document again replaces each chunk's stored vector for the selected model.
+
+## Evaluation
+
+`evaluation/benchmark.json` contains 45 fictional passages from nine documents and 50 questions: 40 answerable and 10 non-answerable, including insufficient, ambiguous, contradictory, and out-of-scope cases. Cases include paraphrases, near misses, and multi-fact and multi-document questions. Passage-level supporting IDs and expected citation IDs are labeled by hand.
+
+Run the benchmark and save its detailed output:
+
+```powershell
+python scripts/evaluate_dataset.py
+```
+
+The default run compares BM25, dense cosine retrieval, hybrid BM25+dense RRF, and hybrid RRF plus the configured cross-encoder over identical questions. It reports macro Recall@K, Precision@K, MRR@10, nDCG@K, per-query rankings, and per-case-type metrics in `evaluation/results.json`. It needs the configured local embedding model; first use requires network access to fetch weights. `--lexical-only` produces an offline lexical run and omits dense metrics. The corpus is synthetic, small, and developer-labeled; retrieval metrics do not measure answer correctness or refusal quality. See [citation-review.md](evaluation/citation-review.md) for human review guidance.
+
+### Stored result artifact and provenance
+
+The checked-in evaluation/results.json reports the current v2.0 benchmark: 45 passages, 50 questions, and 40 answerable questions. Its query IDs, question text, answerability labels, and relevance labels match evaluation/benchmark.json; aggregate values recompute from its per-query metrics.
+
+| Method in stored artifact | Recall@1 | Recall@5 | MRR@10 | nDCG@5 |
+| --- | ---: | ---: | ---: | ---: |
+| BM25 | 0.9125 | 0.9750 | 0.9536 | 0.9545 |
+| Dense | 0.9125 | 1.0000 | 0.9625 | 0.9693 |
+| Hybrid RRF | 0.9375 | 1.0000 | 0.9708 | 0.9752 |
+| Hybrid + cross-encoder | 0.9375 | 1.0000 | 0.9708 | 0.9783 |
+
+The artifact records fastembed:sentence-transformers/all-MiniLM-L6-v2 for embeddings and Xenova/ms-marco-MiniLM-L-6-v2 for reranking, with cross-encoder mode recorded for all 50 queries. The run timestamp, exact effective configuration, dependency-lock digest, and model revisions were not recorded and are unknown. The embedding model recorded in the artifact differs from the current default, BAAI/bge-small-en-v1.5; these values must not be presented as measurements of the current default configuration or as independently reproducible in this environment.
+
+To regenerate the artifact when the configured model weights are available:
+
+~~~powershell
+# Windows PowerShell
+.\.venv\Scripts\python.exe scripts\evaluate_dataset.py --output evaluation\results.json
+
+# macOS/Linux
+.venv/bin/python scripts/evaluate_dataset.py --output evaluation/results.json
+~~~
+
+This overwrites the checked-in result file. First use may need network access to fetch model weights. The --lexical-only option is an offline BM25 baseline; its RRF/cross-encoder aliases are not independent model comparisons. The recorded full-model artifact is retained, but a fresh full-model regeneration was not completed in this environment.
+
+The application does not use reranker scores as an answerability threshold. Retrieval supplies candidates; a configured answer provider makes the answerability decision, and citation validation gates which passages are shown as supporting sources. Without a configured answer provider, the service returns unverified and no answer.
+
+## Verification
+
+~~~powershell
+# Windows PowerShell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m compileall -q documind frontend tests scripts demo
+.\.venv\Scripts\python.exe scripts\evaluate_dataset.py --output evaluation\results.json
+.\.venv\Scripts\python.exe scripts\evaluate_dataset.py --lexical-only
+.\.venv\Scripts\python.exe scripts\verify_live.py
+
+# macOS/Linux
+.venv/bin/python -m pytest -q
+.venv/bin/python -m compileall -q documind frontend tests scripts demo
+.venv/bin/python scripts/evaluate_dataset.py --output evaluation/results.json
+.venv/bin/python scripts/evaluate_dataset.py --lexical-only
+.venv/bin/python scripts/verify_live.py
+~~~
+
+The full evaluation compares all four methods. `--lexical-only` skips embeddings for an offline check.
+
+The live script starts API and Streamlit child processes, checks real local HTTP requests, uploads/parses/retrieves/deletes a PDF, checks duplicate and invalid uploads, verifies persistence after API restart, and exercises the UI with Streamlit AppTest. It sets providers to deterministic credential-free modes. See [VERIFICATION.md](VERIFICATION.md) for evidence and external blocks, and [DEVLOG.md](DEVLOG.md) for the development log.
+
+## Portfolio walkthrough
+
+Generate four fictional sample PDFs with `python demo\create_demo_pdfs.py`, then upload the files from `demo\sample_docs` in the Streamlit sidebar. Try:
+
+- “How often can eligible staff work from home, and whose sign-off is needed?”
+- “What are production's recovery point and recovery time targets?”
+- “What do the travel and purchasing documents say about receipt timing and purchase approval?”
+- “What is the standard annual leave allowance for contractors?” (The guide does not define one; an LLM should abstain. Extractive mode shows passages without claiming a generated answer.)
+
+The PDFs and generator are checked in. See [the reproducible demo walkthrough](demo/README.md) for upload order and example questions. Keep the app local when testing private PDFs.
+
+## Screenshots
+
+The release capture slots below are intentional placeholders. No screenshot is included until a real capture is saved in the indicated path; screenshots must not be replaced with a mock or generated UI image.
+
+| View | Screenshot |
+| --- | --- |
+| Library and document scope | _Placeholder — `docs/screenshots/library-and-scope.png`_ |
+| Cited answer and supporting sources | _Placeholder — `docs/screenshots/cited-answer.png`_ |
+| Abstention with retrieved candidates | _Placeholder — `docs/screenshots/abstention-candidates.png`_ |
+
+## Source-control safety
+
+The repository template ignores local environment files, databases, uploads, logs, and private editor/agent state while preserving .env.example. Never commit API credentials or private PDFs. The Git initialization plan contains the reviewed first-commit allowlist and commands.
+
+
+## Licensing status
+
+No project license has been selected, and no LICENSE file is included. Do not describe this project as open source until the owner chooses terms. Possible directions include a permissive license such as MIT or Apache-2.0, a reciprocal copyleft license such as GPL or AGPL, or retaining all rights with no reuse license; each has different conditions.
+
+The locked pymupdf dependency is dual licensed by Artifex under AGPLv3 or a commercial license. Review compatibility before distributing an application/container or offering the service over a network; obtain the applicable commercial license or select a compatible PDF library if AGPL terms do not fit. See the [PyMuPDF licensing documentation](https://pymupdf.readthedocs.io/en/latest/about.html). No choice is made here.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  PDF[PDF upload] --> VALIDATE[Size, signature, parse validation]
+  VALIDATE --> EXTRACT[Page extraction and overlapping chunks]
+  EXTRACT --> DB[(SQLite documents and chunks)]
+  DB --> BM25[BM25 lexical ranking]
+  DB --> VECTORS[Model-tagged vectors]
+  Q[Question] --> EMBED[Configured query embedding]
+  EMBED --> DENSE[Cosine dense ranking]
+  BM25 --> RRF[Reciprocal rank fusion]
+  DENSE --> RRF
+  RRF --> CE[Optional FastEmbed cross-encoder]
+  CE --> EVIDENCE[Retrieved evidence]
+  EVIDENCE --> DECISION[Explicit answerability decision]
+  DECISION -->|sufficient and citations validate| LLM[Grounded answer and supporting sources]
+  DECISION -->|insufficient, ambiguous, conflicting, or unverified| ABSTAIN[No answer; candidates stay separate]
+```
+
+## Docker deployment
+
+With Docker and Compose installed:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up --build
+```
+
+The API is on port 8000 and UI on 8501; `./data` persists SQLite. The image pins the dependency lock and runs as a non-root user. The API container has a health check. Docker build and runtime status are tracked separately in `VERIFICATION.md` and are not claimed until executed.
+
+See [the release validation runbook](docs/RELEASE_VALIDATION.md) for exact commands and UI checks.
+
+## Known limits
+
+- Scanned/image-only PDFs need OCR; encrypted or invalid PDFs are rejected.
+- First local model use needs network access and model cache space. RRF fallback is lexical-only if embeddings/reranker are unavailable.
+- SQLite and in-process vector scans fit a portfolio/single-user deployment, not large concurrent or tenant-isolated workloads.
+- There is no authentication, tenant isolation, malware scanning, or rate limiting. Place the service behind an authenticated gateway before public exposure.
+- Exact quote provenance does not guarantee that a generated claim is entailed by its quote. The UI presents sources for user review.
