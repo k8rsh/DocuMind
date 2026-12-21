@@ -1,7 +1,7 @@
 import json
 import sys
 import pytest
-from scripts.evaluate_dataset import DATASET_PATH, measure, summarize_latency
+from scripts.evaluate_dataset import DATASET_PATH, aggregate, measure, summarize_latency
 
 
 def test_benchmark_labels_reference_existing_passages_and_expected_citations():
@@ -49,6 +49,31 @@ def test_lexical_evaluation_reports_only_bm25_with_reproducibility_metadata(tmp_
     assert result["resource_metrics"]["peak_traced_python_bytes"] > 0
     assert "native model" in result["resource_metrics"]["note"]
     assert all("bm25" in query["latency_ms_by_method"] for query in result["queries"])
+
+
+def test_measured_local_full_model_artifact_has_complete_provenance_and_cross_encoder_results():
+    result_path = DATASET_PATH.with_name("results-full-local.json")
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    expected_methods = {"bm25", "dense", "hybrid_rrf", "hybrid_cross_encoder"}
+
+    assert result["run_provenance"]["mode"] == "configured-providers"
+    assert result["run_provenance"]["embedding_model"] == "fastembed:BAAI/bge-small-en-v1.5"
+    assert result["reranker_model"] == "Xenova/ms-marco-MiniLM-L-6-v2"
+    assert result["reranker_modes"] == {"cross-encoder": result["query_count"]}
+    assert set(result["macro_metrics_answerable"]) == expected_methods
+    assert result["passage_count"] == 45
+    assert result["query_count"] == 50
+    for query in result["queries"]:
+        assert set(query["ranked_passage_ids"]) == expected_methods
+        assert set(query["latency_ms_by_method"]) == expected_methods
+
+    for method in expected_methods:
+        per_query = [
+            query["metrics_against_supporting_passages"][method]
+            for query in result["queries"] if query["answerable"]
+        ]
+        assert result["macro_metrics_answerable"][method] == aggregate(per_query)
+        assert result["latency_ms_per_query"][method]["count"] == result["query_count"]
 
 
 def test_explicit_reranker_failure_stops_full_benchmark_instead_of_claiming_fallback(tmp_path, monkeypatch):

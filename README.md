@@ -110,9 +110,9 @@ python scripts/evaluate_dataset.py
 
 The default run compares BM25, dense cosine retrieval, hybrid BM25+dense RRF, and hybrid RRF plus the configured cross-encoder over identical questions. It reports macro Recall@K, Precision@K, MRR@10, nDCG@K, per-query rankings, and per-case-type metrics in `evaluation/results.json`. It needs the configured local embedding and reranker models; first use requires network access to fetch weights. The run stops if the cross-encoder fails or falls back for any query, so it cannot label an RRF fallback as a cross-encoder result. `--lexical-only` produces an offline BM25-only run and omits dense/RRF/cross-encoder comparisons. The corpus is synthetic, small, and developer-labeled; retrieval metrics do not measure answer correctness or refusal quality. See [citation-review.md](evaluation/citation-review.md) for human review guidance.
 
-### Stored result artifact and provenance
+### Stored result artifacts and provenance
 
-The checked-in evaluation/results.json reports the current v2.0 benchmark: 45 passages, 50 questions, and 40 answerable questions. Its query IDs, question text, answerability labels, and relevance labels match evaluation/benchmark.json; aggregate values recompute from its per-query metrics.
+The historical `evaluation/results.json` reports the v2.0 benchmark: 45 passages, 50 questions, and 40 answerable questions. Its recorded models are `fastembed:sentence-transformers/all-MiniLM-L6-v2` and `Xenova/ms-marco-MiniLM-L-6-v2`, and its aggregates recompute from its per-query metrics. Its run timestamp, exact effective configuration, dependency-lock digest, and model revisions were not recorded and remain unknown. Preserve it as historical data; do not attribute its results to current defaults.
 
 | Method in stored artifact | Recall@1 | Recall@5 | MRR@10 | nDCG@5 |
 | --- | ---: | ---: | ---: | ---: |
@@ -121,7 +121,18 @@ The checked-in evaluation/results.json reports the current v2.0 benchmark: 45 pa
 | Hybrid RRF | 0.9375 | 1.0000 | 0.9708 | 0.9752 |
 | Hybrid + cross-encoder | 0.9375 | 1.0000 | 0.9708 | 0.9783 |
 
-The artifact records fastembed:sentence-transformers/all-MiniLM-L6-v2 for embeddings and Xenova/ms-marco-MiniLM-L-6-v2 for reranking, with cross-encoder mode recorded for all 50 queries. The run timestamp, exact effective configuration, dependency-lock digest, and model revisions were not recorded and are unknown. The embedding model recorded in the artifact differs from the current default, BAAI/bge-small-en-v1.5; these values must not be presented as measurements of the current default configuration or as independently reproducible in this environment.
+These historical values must not be presented as measurements of the current default configuration or as independently reproducible.
+
+The new [`results-full-local.json`](evaluation/results-full-local.json) artifact is a fresh measured run from 2026-12-21 18:29:28 UTC on Windows with Python 3.12.14 and the locked dependencies. It used `EMBEDDING_PROVIDER=local`, `fastembed:BAAI/bge-small-en-v1.5`, and `RERANKER_PROVIDER=fastembed` with `Xenova/ms-marco-MiniLM-L-6-v2`; cross-encoder mode completed for all 50 questions. Its benchmark SHA-256 is `9c1d3d4583c1685b5a18802202d08f459e6480744b357ee92eed2d02e0e72748`; its lock SHA-256 is `93f98a89f90caf1dcf72feea1efeed59b05bacdc0ee1cb4f5570e37bde1b8454`.
+
+| Method | Recall@1 | Recall@5 | Precision@5 | MRR@10 | nDCG@5 | Median ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BM25 | 0.9125 | 0.9750 | 0.2000 | 0.9536 | 0.9545 | 3.462 | 5.956 |
+| Dense | 0.9125 | 1.0000 | 0.2050 | 0.9583 | 0.9670 | 11.356 | 15.159 |
+| Hybrid RRF | 0.9375 | 1.0000 | 0.2050 | 0.9675 | 0.9734 | 15.089 | 20.521 |
+| Hybrid + cross-encoder | 0.9375 | 1.0000 | 0.2050 | 0.9708 | 0.9783 | 115.820 | 205.212 |
+
+In this single run, the hybrid methods ranked the hand-labeled supporting passages better at these aggregate cutoffs than BM25 alone. The corpus is small and synthetic, so this is a result for this dataset and machine, not a general performance claim. Peak traced Python allocation during ranking was 654,175 bytes; native model and GPU memory is excluded. The latency scope excludes embedding, model startup/download, disk I/O, and process startup.
 
 The completion branch also includes [`results-lexical-only.json`](evaluation/results-lexical-only.json), generated on Windows with Python 3.12.14 using `EMBEDDING_PROVIDER=none` and the checked-in requirements lock. This is a BM25-only result over the same 45 passages and 50 questions: Recall@1 **0.9125**, Recall@5 **0.9750**, Precision@5 **0.2000**, MRR@10 **0.9536**, and nDCG@5 **0.9545**. In the recorded single run, per-query BM25 ranking latency had a **3.744 ms median** and **5.071 ms p95**; peak traced Python allocation during query ranking was **195,295 bytes**. The memory measure excludes native, memory-mapped, and GPU allocations. Ranking latency excludes embedding, model startup/download, disk I/O, and process startup and is a local observation, not a performance guarantee. Its JSON records the UTC run time, Python/platform, dataset SHA-256, and lockfile SHA-256. It does not report dense, RRF, or cross-encoder scores as separate methods.
 
@@ -138,7 +149,24 @@ To regenerate the artifact when the configured model weights are available:
 python scripts/evaluate_dataset.py --lexical-only --output evaluation/results-lexical-only.json
 ~~~
 
-The full-provider command overwrites `evaluation/results.json`; the lexical-only command writes its separate BM25 artifact. Per-query output includes measured ranking-stage milliseconds; the artifact summarizes median and nearest-rank p95 latency. Peak traced Python allocation is reported with the run, and explicitly excludes native model allocations. First full-provider use needs network access to fetch model weights. The recorded full-model artifact is retained unchanged; a fresh regeneration was attempted but could not fetch the configured model because Hugging Face DNS was unavailable.
+The default full-provider command writes `evaluation/results.json`; the PowerShell command below regenerates `evaluation/results-full-local.json` without overwriting the historical file and restores any existing provider environment values afterward. First use needs Hugging Face access to download model weights. Per-query output includes measured ranking-stage milliseconds; artifacts summarize median and nearest-rank p95 latency. Peak traced Python allocation is reported and excludes native model allocations. The full-model benchmark in `results-full-local.json` was actually run and completed; Docker and OpenAI were not part of that run.
+
+~~~powershell
+$previousEmbeddingProvider = $env:EMBEDDING_PROVIDER
+$previousRerankerProvider = $env:RERANKER_PROVIDER
+try {
+    $env:EMBEDDING_PROVIDER = "local"
+    $env:RERANKER_PROVIDER = "fastembed"
+    & .\.venv\Scripts\python.exe scripts\evaluate_dataset.py --output evaluation\results-full-local.json
+    if ($LASTEXITCODE -ne 0) { throw "Full local benchmark failed with exit code $LASTEXITCODE" }
+}
+finally {
+    if ($null -eq $previousEmbeddingProvider) { Remove-Item Env:EMBEDDING_PROVIDER -ErrorAction SilentlyContinue }
+    else { $env:EMBEDDING_PROVIDER = $previousEmbeddingProvider }
+    if ($null -eq $previousRerankerProvider) { Remove-Item Env:RERANKER_PROVIDER -ErrorAction SilentlyContinue }
+    else { $env:RERANKER_PROVIDER = $previousRerankerProvider }
+}
+~~~
 
 The application does not use reranker scores as an answerability threshold. Retrieval supplies candidates; a configured answer provider makes the answerability decision, and citation validation gates which passages are shown as supporting sources. Without a configured answer provider, the service returns unverified and no answer.
 
