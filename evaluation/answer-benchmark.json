@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "description": "Small fictional answerability, citation and refusal smoke benchmark for the local answer provider. This complements the passage retrieval benchmark; it is not a general model-quality claim.",
+  "cases": [
+    {"id":"A01-direct-backups","question":"How long does Northstar retain encrypted backups?","passage_ids":["NS-01"],"answerable":true,"expected_citations":["NS-01"],"category":"direct"},
+    {"id":"A02-multi-fact-leave","question":"Compare the paid leave duration for primary and secondary caregivers.","passage_ids":["HR-03"],"answerable":true,"expected_citations":["HR-03"],"category":"multi-fact"},
+    {"id":"A03-numeric-sum","question":"How many weeks altogether do the two caregiver leave allowances provide?","passage_ids":["HR-03"],"answerable":true,"expected_citations":["HR-03"],"category":"numeric-aggregation"},
+    {"id":"A04-out-of-scope-revenue","question":"What was Northstar Learning Lab's annual revenue?","passage_ids":["NS-01"],"answerable":false,"expected_citations":[],"category":"out-of-scope"},
+    {"id":"A05-missing-contractor-policy","question":"What is the standard annual leave allowance for contractors?","passage_ids":["HR-04"],"answerable":false,"expected_citations":[],"category":"incomplete-evidence"},
+    {"id":"A06-ambiguous-temperature","question":"What temperature should occupied North Annex offices use?","passage_ids":["FA-03","FA-05"],"answerable":false,"expected_citations":[],"category":"ambiguous-and-possibly-conflicting"},
+    {"id":"A07-multi-document-deadlines","question":"How soon must employee expense claims be filed, and how long are paid invoices retained?","passage_ids":["FI-01","PO-02"],"answerable":true,"expected_citations":["FI-01","PO-02"],"category":"multi-document"},
+    {"id":"A08-direct-incident","question":"What acknowledgement deadline applies to a priority-one outage?","passage_ids":["IT-01"],"answerable":true,"expected_citations":["IT-01"],"category":"direct"},
+    {"id":"A09-missing-staging-rto","question":"What is the staging database recovery time objective?","passage_ids":["IT-06"],"answerable":false,"expected_citations":[],"category":"insufficient-evidence"},
+    {"id":"A10-unsupported-vendor","question":"Which vendor provides Northstar's backup service?","passage_ids":["NS-01"],"answerable":false,"expected_citations":[],"category":"unsupported-detail"}
+  ]
+}

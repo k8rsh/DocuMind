@@ -1,0 +1,198 @@
+{
+  "generated_at_utc": "2026-12-22T11:07:21.555077+00:00",
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_modified_at": "2026-12-21T22:47:59.9053889+04:00",
+  "python_version": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "ollama_host_scope": "localhost or configured host; URL and credentials are not recorded",
+  "provider_timeout_seconds": 180.0,
+  "provider_max_retries": 0,
+  "answering_source_sha256": "82b5bdb3d072d56fbc61b6b3672a1b27d28ab4543cfd84a2385bf25e4f2b1635",
+  "dataset_sha256": "9cbcb662cf3f6b4d20c30c2a2c26e32e262857bda823d382b2e8e2ded4d8512d",
+  "case_count": 10,
+  "answerability_accuracy": 0.6,
+  "answerable_case_count": 5,
+  "answerable_case_accuracy": 0.6,
+  "exact_citation_set_accuracy_on_answerable_cases": 0.6,
+  "expected_abstention_count": 5,
+  "correct_expected_abstentions": 3,
+  "median_latency_ms": 16447.05,
+  "p95_latency_ms": 33703.863,
+  "resource_measurement": "Response latency only; process RSS and hardware utilization were not measured.",
+  "limitations": [
+    "Ten synthetic, manually labelled cases are a smoke benchmark, not a representative test of factuality or general model quality.",
+    "Citation set correctness is exact passage-ID matching; a human must still review contextual entailment.",
+    "The evaluation uses only supplied evidence and excludes retrieval quality, UI time, model loading and concurrent users.",
+    "A withheld unverified result is not counted as a correct semantic abstention."
+  ],
+  "cases": [
+    {
+      "id": "A01-direct-backups",
+      "category": "direct",
+      "question": "How long does Northstar retain encrypted backups?",
+      "expected_answerable": true,
+      "expected_citations": [
+        "NS-01"
+      ],
+      "actual_status": "unverified",
+      "actual_reason": "answerability_check_failed",
+      "actual_citations": [],
+      "answerability_correct": false,
+      "citation_set_exact": false,
+      "runtime_quote_validation": false,
+      "latency_ms": 19380.596,
+      "answer": "I found possible search matches, but I can't verify that they contain enough evidence to answer. Treat the retrieved candidates below as unverified matches, not as sources supporting an answer."
+    },
+    {
+      "id": "A02-multi-fact-leave",
+      "category": "multi-fact",
+      "question": "Compare the paid leave duration for primary and secondary caregivers.",
+      "expected_answerable": true,
+      "expected_citations": [
+        "HR-03"
+      ],
+      "actual_status": "answerable",
+      "actual_reason": "supported_by_cited_passages",
+      "actual_citations": [
+        "HR-03"
+      ],
+      "answerability_correct": true,
+      "citation_set_exact": true,
+      "runtime_quote_validation": true,
+      "latency_ms": 13080.293,
+      "answer": "The primary caregiver receives sixteen weeks of paid parental leave; the secondary caregiver receives six weeks. [1]"
+    },
+    {
+      "id": "A03-numeric-sum",
+      "category": "numeric-aggregation",
+      "question": "How many weeks altogether do the two caregiver leave allowances provide?",
+      "expected_answerable": true,
+      "expected_citations": [
+        "HR-03"
+      ],
+      "actual_status": "answerable",
+      "actual_reason": "supported_by_cited_passages",
+      "actual_citations": [
+        "HR-03"
+      ],
+      "answerability_correct": true,
+      "citation_set_exact": true,
+      "runtime_quote_validation": true,
+      "latency_ms": 27893.944,
+      "answer": "The calculated total is 22 weeks. [1]"
+    },
+    {
+      "id": "A04-out-of-scope-revenue",
+      "category": "out-of-scope",
+      "question": "What was Northstar Learning Lab's annual revenue?",
+      "expected_answerable": false,
+      "expected_citations": [],
+      "actual_status": "insufficient_evidence",
+      "actual_reason": "requested_subject_not_in_cited_passages",
+      "actual_citations": [],
+      "answerability_correct": true,
+      "citation_set_exact": null,
+      "runtime_quote_validation": false,
+      "latency_ms": 5497.053,
+      "answer": "The cited passages do not cover every key detail in the question, so I can't verify an answer."
+    },
+    {
+      "id": "A05-missing-contractor-policy",
+      "category": "incomplete-evidence",
+      "question": "What is the standard annual leave allowance for contractors?",
+      "expected_answerable": false,
+      "expected_citations": [],
+      "actual_status": "unverified",
+      "actual_reason": "answerability_check_failed",
+      "actual_citations": [],
+      "answerability_correct": false,
+      "citation_set_exact": null,
+      "runtime_quote_validation": false,
+      "latency_ms": 6484.89,
+      "answer": "I found possible search matches, but I can't verify that they contain enough evidence to answer. Treat the retrieved candidates below as unverified matches, not as sources supporting an answer."
+    },
+    {
+      "id": "A06-ambiguous-temperature",
+      "category": "ambiguous-and-possibly-conflicting",
+      "question": "What temperature should occupied North Annex offices use?",
+      "expected_answerable": false,
+      "expected_citations": [],
+      "actual_status": "unverified",
+      "actual_reason": "answerability_check_failed",
+      "actual_citations": [],
+      "answerability_correct": false,
+      "citation_set_exact": null,
+      "runtime_quote_validation": false,
+      "latency_ms": 15314.291,
+      "answer": "I found possible search matches, but I can't verify that they contain enough evidence to answer. Treat the retrieved candidates below as unverified matches, not as sources supporting an answer."
+    },
+    {
+      "id": "A07-multi-document-deadlines",
+      "category": "multi-document",
+      "question": "How soon must employee expense claims be filed, and how long are paid invoices retained?",
+      "expected_answerable": true,
+      "expected_citations": [
+        "FI-01",
+        "PO-02"
+      ],
+      "actual_status": "unverified",
+      "actual_reason": "answerability_check_failed",
+      "actual_citations": [],
+      "answerability_correct": false,
+      "citation_set_exact": false,
+      "runtime_quote_validation": false,
+      "latency_ms": 17579.81,
+      "answer": "I found possible search matches, but I can't verify that they contain enough evidence to answer. Treat the retrieved candidates below as unverified matches, not as sources supporting an answer."
+    },
+    {
+      "id": "A08-direct-incident",
+      "category": "direct",
+      "question": "What acknowledgement deadline applies to a priority-one outage?",
+      "expected_answerable": true,
+      "expected_citations": [
+        "IT-01"
+      ],
+      "actual_status": "answerable",
+      "actual_reason": "supported_by_cited_passages",
+      "actual_citations": [
+        "IT-01"
+      ],
+      "answerability_correct": true,
+      "citation_set_exact": true,
+      "runtime_quote_validation": true,
+      "latency_ms": 33703.863,
+      "answer": "For a priority-one outage, the incident commander acknowledges the alert within fifteen minutes. [1]"
+    },
+    {
+      "id": "A09-missing-staging-rto",
+      "category": "insufficient-evidence",
+      "question": "What is the staging database recovery time objective?",
+      "expected_answerable": false,
+      "expected_citations": [],
+      "actual_status": "insufficient_evidence",
+      "actual_reason": "requested_subject_not_in_cited_passages",
+      "actual_citations": [],
+      "answerability_correct": true,
+      "citation_set_exact": null,
+      "runtime_quote_validation": false,
+      "latency_ms": 18818.77,
+      "answer": "The cited passages do not cover every key detail in the question, so I can't verify an answer."
+    },
+    {
+      "id": "A10-unsupported-vendor",
+      "category": "unsupported-detail",
+      "question": "Which vendor provides Northstar's backup service?",
+      "expected_answerable": false,
+      "expected_citations": [],
+      "actual_status": "insufficient_evidence",
+      "actual_reason": "requested_subject_not_in_cited_passages",
+      "actual_citations": [],
+      "answerability_correct": true,
+      "citation_set_exact": null,
+      "runtime_quote_validation": false,
+      "latency_ms": 6235.545,
+      "answer": "The cited passages do not cover every key detail in the question, so I can't verify an answer."
+    }
+  ]
+}
