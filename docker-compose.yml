@@ -2,7 +2,7 @@ services:
   api:
     build: .
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${DOCUMIND_API_PORT:-8000}:8000"
     environment:
       APP_NAME: ${APP_NAME:-DocuMind}
       DATABASE_URL: ${DATABASE_URL:-sqlite:///./data/documind.db}
@@ -13,6 +13,11 @@ services:
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-auto}
       LOCAL_EMBEDDING_MODEL: ${LOCAL_EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
       ANSWER_PROVIDER: ${ANSWER_PROVIDER:-auto}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL_DOCKER:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-180}
+      OLLAMA_MAX_RETRIES: ${OLLAMA_MAX_RETRIES:-1}
+      OLLAMA_CONTEXT_TOKENS: ${OLLAMA_CONTEXT_TOKENS:-4096}
       RERANKER_PROVIDER: ${RERANKER_PROVIDER:-auto}
       RERANKER_MODEL: ${RERANKER_MODEL:-Xenova/ms-marco-MiniLM-L-6-v2}
       RERANK_CANDIDATE_POOL: ${RERANK_CANDIDATE_POOL:-20}
@@ -30,8 +35,15 @@ services:
     build: .
     command: ["streamlit", "run", "frontend/streamlit_app.py", "--server.address=0.0.0.0"]
     ports:
-      - "127.0.0.1:8501:8501"
+      - "127.0.0.1:${DOCUMIND_UI_PORT:-8501}:8501"
     environment:
       API_BASE_URL: http://api:8000
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3

@@ -4,98 +4,97 @@ Run these checks on the published feature/complete-documind checkout. Record Doc
 
 ## Docker Compose deployment verification
 
-Prerequisites: PowerShell 7, Docker Desktop or Docker Engine with Compose v2 installed and running, free local TCP ports 8000 and 8501, and network access for image and local model downloads. On this machine WSL is not installed; for the Docker Desktop WSL 2 backend, an administrator must run wsl --install and restart Windows first. Install Docker Desktop from the [official Windows installation guide](https://docs.docker.com/desktop/setup/install/windows-install/). Start Docker Desktop and verify docker info and docker compose version before proceeding.
+Use PowerShell 7, a running Docker Engine with Compose, network access for image/model downloads, and Ollama with the configured local model available. The verification on this Windows machine used Docker Desktop Engine 29.10.2 and Compose v5.8.1. WSL 2 is installed and Docker Desktop is running. On other machines, follow the [official Docker Desktop Windows installation guide](https://docs.docker.com/desktop/setup/install/windows-install/).
 
-This PowerShell workflow uses .env.example only and a uniquely named temporary host data directory. It does not read a potentially credential-bearing .env and does not mount the project data directory.
+This workflow reads `.env.example`, never `.env`, and binds a unique temporary data folder instead of the project `data` folder. It uses ports 18000 and 18501 to avoid the default 8000/8501 ports; change them if occupied. Both mappings remain loopback-only. The UI health check uses `/_stcore/health` and waits for a healthy API.
 
 ~~~powershell
 $ErrorActionPreference = "Stop"
+$docker = Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin\docker.exe"
+if (-not (Test-Path $docker)) { $docker = (Get-Command docker -ErrorAction Stop).Source }
+# Docker Desktop's credential helper is next to docker.exe; include it for this process.
+$env:PATH = (Split-Path $docker) + ";" + $env:PATH
 $env:DOCUMIND_DATA_DIR = Join-Path $env:TEMP ("DocuMind-Docker-" + [guid]::NewGuid().ToString("N"))
+$env:DOCUMIND_API_PORT = "18000"
+$env:DOCUMIND_UI_PORT = "18501"
+$env:EMBEDDING_PROVIDER = "local"
+$env:ANSWER_PROVIDER = "ollama"
+$env:RERANKER_PROVIDER = "none"
 New-Item -ItemType Directory -Path $env:DOCUMIND_DATA_DIR | Out-Null
 
-# Exercise local embeddings; use no LLM or reranker credentials/model.
-$env:EMBEDDING_PROVIDER = "local"
-$env:ANSWER_PROVIDER = "extractive"
-$env:RERANKER_PROVIDER = "none"
-
 $composeArgs = @("--env-file", ".env.example", "-p", "documind-verification")
-docker compose @composeArgs config --quiet
-docker compose @composeArgs build
-docker compose @composeArgs up -d
-docker compose @composeArgs ps
+& $docker compose @composeArgs config --quiet
+& $docker compose @composeArgs build
+& $docker compose @composeArgs up -d
+& $docker compose @composeArgs ps
 
-$health = Invoke-RestMethod http://127.0.0.1:8000/health
+$apiUrl = "http://127.0.0.1:$env:DOCUMIND_API_PORT"
+$uiUrl = "http://127.0.0.1:$env:DOCUMIND_UI_PORT"
+$health = Invoke-RestMethod "$apiUrl/health"
 if ($health.status -ne "ok") { throw "API health check failed" }
-$uiStatus = (Invoke-WebRequest http://127.0.0.1:8501/ -UseBasicParsing).StatusCode
-if ($uiStatus -ne 200) { throw "Streamlit HTTP check failed: $uiStatus" }
+$providers = Invoke-RestMethod "$apiUrl/api/v1/providers"
+if ($providers.answer.provider -ne "ollama") { throw "Ollama is not the selected answer provider" }
+if ((Invoke-WebRequest "$uiUrl/" -UseBasicParsing).StatusCode -ne 200) { throw "Streamlit HTTP check failed" }
 
-$apiPort = (docker compose @composeArgs port api 8000).Trim()
-$uiPort = (docker compose @composeArgs port ui 8501).Trim()
-if ($apiPort -ne "127.0.0.1:8000") { throw "API is not loopback-bound: $apiPort" }
-if ($uiPort -ne "127.0.0.1:8501") { throw "UI is not loopback-bound: $uiPort" }
+$apiPort = (& $docker compose @composeArgs port api 8000).Trim()
+$uiPort = (& $docker compose @composeArgs port ui 8501).Trim()
+if ($apiPort -ne "127.0.0.1:$env:DOCUMIND_API_PORT") { throw "API is not loopback-bound: $apiPort" }
+if ($uiPort -ne "127.0.0.1:$env:DOCUMIND_UI_PORT") { throw "UI is not loopback-bound: $uiPort" }
 
-$apiIdentity = docker compose @composeArgs exec -T api id
-$uiIdentity = docker compose @composeArgs exec -T ui id
-if ($apiIdentity -notmatch "uid=10001") { throw "API container is not running as uid 10001: $apiIdentity" }
-if ($uiIdentity -notmatch "uid=10001") { throw "UI container is not running as uid 10001: $uiIdentity" }
+$apiIdentity = & $docker compose @composeArgs exec -T api id
+$uiIdentity = & $docker compose @composeArgs exec -T ui id
+if ($apiIdentity -notmatch "uid=10001" -or $uiIdentity -notmatch "uid=10001") { throw "A service is not non-root" }
+$imageId = (& $docker compose @composeArgs images -q api | Select-Object -First 1).Trim()
+& $docker image inspect $imageId --format '{{.Id}} {{.Size}} {{.Config.User}}'
 
-docker compose @composeArgs images
-$imageId = (docker compose @composeArgs images -q api | Select-Object -First 1).Trim()
-docker image inspect $imageId --format '{{.Id}} {{.Size}} {{.Config.User}}'
-
-$pdfPath = (Resolve-Path "demo/sample_docs/incident_playbook.pdf").Path
-$uploaded = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/documents" -Form @{ file = Get-Item $pdfPath }
+$pdfPath = (Resolve-Path "demo/sample_docs/people_guide.pdf").Path
+$uploaded = Invoke-RestMethod -Method Post -Uri "$apiUrl/api/v1/documents" -Form @{ file = Get-Item $pdfPath }
 $documentId = [int]$uploaded.id
 if ($uploaded.chunk_count -lt 1) { throw "PDF did not produce chunks" }
-
-$indexed = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/documents/$documentId/embed"
+$duplicate = Invoke-RestMethod -Method Post -Uri "$apiUrl/api/v1/documents" -Form @{ file = Get-Item $pdfPath }
+if (-not $duplicate.duplicate -or $duplicate.id -ne $documentId) { throw "Duplicate PDF was not detected" }
+$indexed = Invoke-RestMethod -Method Post -Uri "$apiUrl/api/v1/documents/$documentId/embed" -TimeoutSec 240
 if ($indexed.embedded_chunks -lt 1) { throw "Embedding/indexing failed" }
 
-$body = @{ question = "What are production's recovery point and recovery time targets?"; top_k = 5 } | ConvertTo-Json
-$answer = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/query" -ContentType "application/json" -Body $body
-if ($answer.candidates.Count -lt 1) { throw "Query returned no retrieval candidates" }
+$body = @{ question = "How many weeks altogether do the two caregiver leave allowances provide?"; top_k = 5; document_ids = @($documentId) } | ConvertTo-Json
+$answer = Invoke-RestMethod -Method Post -Uri "$apiUrl/api/v1/query" -ContentType "application/json" -Body $body -TimeoutSec 180
+if ($answer.answerability.status -ne "answerable" -or $answer.sources.Count -lt 1 -or $answer.answer -notmatch "22 weeks") { throw "Expected a cited 22-week answer" }
+$unsupportedBody = @{ question = "What was Northstar Learning Lab's annual revenue?"; top_k = 5; document_ids = @($documentId) } | ConvertTo-Json
+$unsupported = Invoke-RestMethod -Method Post -Uri "$apiUrl/api/v1/query" -ContentType "application/json" -Body $unsupportedBody -TimeoutSec 90
+if ($unsupported.answerability.status -ne "insufficient_evidence" -or $unsupported.sources.Count -ne 0) { throw "Unsupported question did not abstain" }
 
-# SQLite and the temporary data mount must preserve the document across API restart.
-docker compose @composeArgs restart api
+# Data and vectors must survive a container restart.
+& $docker compose @composeArgs restart api
 $ready = $false
 foreach ($attempt in 1..30) {
-    try {
-        $health = Invoke-RestMethod http://127.0.0.1:8000/health -TimeoutSec 3
-        if ($health.status -eq "ok") { $ready = $true; break }
-    } catch { Start-Sleep -Seconds 2 }
+    try { if ((Invoke-RestMethod "$apiUrl/health" -TimeoutSec 3).status -eq "ok") { $ready = $true; break } }
+    catch { Start-Sleep -Seconds 2 }
 }
 if (-not $ready) { throw "API did not become healthy after restart" }
-$persisted = Invoke-RestMethod "http://127.0.0.1:8000/api/v1/documents/$documentId"
-if ($persisted.id -ne $documentId) { throw "Document did not persist across API restart" }
-$answerAfterRestart = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/query" -ContentType "application/json" -Body $body
-if ($answerAfterRestart.candidates.Count -lt 1) { throw "Post-restart query returned no candidates" }
+$persisted = Invoke-RestMethod "$apiUrl/api/v1/documents/$documentId"
+if ($persisted.id -ne $documentId -or $persisted.chunk_count -lt 1) { throw "Document did not persist" }
+$answerAfterRestart = Invoke-RestMethod -Method Post -Uri "$apiUrl/api/v1/query" -ContentType "application/json" -Body $body -TimeoutSec 180
+if ($answerAfterRestart.answerability.status -ne "answerable" -or $answerAfterRestart.sources.Count -lt 1) { throw "Post-restart retrieval/answer failed" }
 
-Invoke-RestMethod -Method Delete -Uri "http://127.0.0.1:8000/api/v1/documents/$documentId" | Out-Null
-try {
-    Invoke-RestMethod "http://127.0.0.1:8000/api/v1/documents/$documentId"
-    throw "Deleted document remained readable"
-} catch {
-    if ($_.Exception.Response.StatusCode.value__ -ne 404) { throw }
-}
+Invoke-RestMethod -Method Delete -Uri "$apiUrl/api/v1/documents/$documentId" | Out-Null
+$deleted = $false
+try { Invoke-RestMethod "$apiUrl/api/v1/documents/$documentId" | Out-Null }
+catch { $deleted = $_.Exception.Response.StatusCode.value__ -eq 404 }
+if (-not $deleted) { throw "Deleted document did not return 404" }
 
-docker compose @composeArgs logs --no-color --tail=200
-docker compose @composeArgs stop --timeout 10
-docker compose @composeArgs logs --no-color --tail=100 api
-docker compose @composeArgs ps -a
-docker compose @composeArgs down
+& $docker compose @composeArgs logs --no-color --tail=200
+& $docker compose @composeArgs stop --timeout 10
+& $docker compose @composeArgs ps -a
+& $docker compose @composeArgs down
 
-# Remove only the unique temporary data directory created above.
+# Remove only the temporary data folder created above.
 $dataPath = [IO.Path]::GetFullPath($env:DOCUMIND_DATA_DIR)
-$tempRoot = [IO.Path]::GetFullPath($env:TEMP)
-$tempRoot = $tempRoot.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
-if (-not $dataPath.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase)) {
-    throw "Refusing to remove data path outside TEMP: $dataPath"
-}
+$tempRoot = [IO.Path]::GetFullPath($env:TEMP).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+if (-not $dataPath.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase)) { throw "Refusing to remove an unexpected path" }
 Remove-Item -LiteralPath $dataPath -Recurse -Force
-Remove-Item Env:DOCUMIND_DATA_DIR, Env:EMBEDDING_PROVIDER, Env:ANSWER_PROVIDER, Env:RERANKER_PROVIDER
 ~~~
 
-A full pass requires: Compose config/build/up succeed; API reports status=ok; Streamlit returns HTTP 200; port output is only 127.0.0.1:8000 and 127.0.0.1:8501; both id outputs show uid 10001; embedding returns embedded_chunks greater than zero; query has candidates before and after restart; the document remains readable after API restart and returns 404 after deletion; logs contain no unexpected errors; and stop/down complete. Extractive mode intentionally makes no LLM answer claim. Local FastEmbed weights must download on first use, so a model/network failure blocks the indexing check.
+A full pass requires config/build/up success, HTTP 200 from API and UI, healthy service status, loopback-only ports, uid 10001, PDF parse/chunk/embed, duplicate detection, a cited numeric answer, unsupported-question abstention, answer retrieval after container restart, deletion/404, clean logs and shutdown. If the local model produces an unverified result, record that failure instead of relaxing citation checks. The command uses the Windows host-gateway address for Ollama inside Compose; `OLLAMA_BASE_URL` remains loopback for a locally launched API process.
 
 Record exact Docker Desktop/Engine version, Compose version, image ID/size/configured user, command results, HTTP statuses, container identities, persistence/deletion result, relevant logs, shutdown result, and commit SHA in VERIFICATION.md. Do not call Docker verified based only on config or image build.
 
