@@ -57,7 +57,7 @@
 
 - Added the configurable Ollama structured-chat answer provider, API provider status, local answer benchmark, conservative evidence validation, and provider failure/regression coverage.
 - Ran 102 tests with an isolated temporary SQLite database; Python 3.12 compileall passed; CI-pinned Ruff 0.17.8 passed after removing one unused evaluator import.
-- Ran `scripts/verify_live.py`: API/Streamlit HTTP, uploads, invalid PDFs, duplicate detection, retrieval/candidate separation, abstention, persistence, deletion, and AppTest all passed.
+- Ran `scripts/verify_live.py`: API/Streamlit HTTP, uploads, invalid PDFs, duplicate detection, retrieval/candidate separation, abstention, persistence, deletion, and AppTest all passed. GitHub Actions run 51046565878 on the pushed feature commit passed install, Ruff, compileall, and 102 tests.
 - Rebuilt the Docker Compose images and passed an isolated end-to-end run with temporary storage: upload, embedding, duplicate detection, cited numeric answer, unsupported-question abstention, API restart persistence, deletion, loopback port checks, non-root runtime checks, and graceful shutdown.
 - Ran the real 10-case Ollama `qwen2.5:3b` answer evaluation: answerability accuracy 0.60, answerable-case accuracy 0.60, exact citation-set accuracy 0.60 on answerable cases, and 3/5 expected abstentions. The result artifact records model digest and per-case latency. This is a small synthetic smoke dataset; no general quality claim is made.
 - `pip-audit 2.10.1 --no-deps -r requirements-lock.txt` found Pillow 13.0.0 / CVE-2026-137940. The reviewed upstream advisory currently lists no patched version, so the lock remains unchanged and the risk is documented in VERIFICATION.md.
