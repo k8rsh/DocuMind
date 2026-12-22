@@ -7,10 +7,10 @@ DocuMind is a local-first document question-answering application. It validates 
 - PDF signature/type and size checks, page-aware extraction, configurable overlap chunking, SHA-256 duplicate detection, persistent document lifecycle.
 - SQLite persistence for documents, chunks, embeddings, and metadata.
 - BM25 plus cosine ranking of model-matched vectors, combined through RRF. A genuine FastEmbed cross-encoder reranks candidates; automatic mode falls back to the RRF order if local weights are unavailable.
-- OpenAI or local FastEmbed embeddings; OpenAI Responses API answerability decisions and grounded claim generation when configured.
+- OpenAI or local FastEmbed embeddings; OpenAI Responses API or local Ollama answerability decisions and grounded claim generation when configured.
 - Search results are candidates, never automatically presented as supporting sources. Only validated citations from an answerable model response appear as supporting evidence. Missing providers, invalid output, or model abstention return a clear no-answer state and keep candidates separate.
 - FastAPI/OpenAPI and a Streamlit interface with document browsing, uploads, answer source display, and deletion.
-- Automated provider/error tests, a labeled retrieval benchmark, and an executable HTTP/frontend verification script.
+- Automated provider/error tests, labeled retrieval and local answer-generation benchmarks, and an executable HTTP/frontend verification script.
 
 ## Quick start
 
@@ -54,9 +54,11 @@ Open [the DocuMind interface](http://127.0.0.1:8501). The API is at [127.0.0.1:8
 
 ### Provider configuration
 
-`EMBEDDING_PROVIDER` is `auto`, `openai`, `local`, or `none`. Automatic mode uses OpenAI embeddings when a key exists, otherwise local FastEmbed; if local weights cannot be loaded, it continues in lexical mode. `ANSWER_PROVIDER` is `auto`, `openai`, or `extractive`. Automatic mode uses OpenAI answerability/answer generation when a key exists. Without an answer provider, DocuMind abstains and shows search matches only as unverified candidates; it does not copy them into an answer or label them supporting evidence. `extractive` retains this safe no-provider behavior. `RERANKER_PROVIDER` is `auto`, `fastembed`, or `none`; automatic mode tries the configured cross-encoder and preserves RRF order if loading fails. Explicit provider modes return a clear configuration/provider error instead of silently pretending the integration worked.
+`EMBEDDING_PROVIDER` is `auto`, `openai`, `local`, or `none`. Automatic mode uses OpenAI embeddings when a key exists, otherwise local FastEmbed; if local weights cannot be loaded, it continues in lexical mode. `ANSWER_PROVIDER` is `auto`, `openai`, `ollama`, or `extractive`. Automatic mode uses OpenAI answerability/answer generation when a key exists. Ollama uses the native `/api/chat` structured JSON mode and does not need an OpenAI key. Without an answer provider, DocuMind abstains and shows search matches only as unverified candidates; it does not copy them into an answer or label them supporting evidence. `extractive` retains this safe no-provider behavior. `RERANKER_PROVIDER` is `auto`, `fastembed`, or `none`; automatic mode tries the configured cross-encoder and preserves RRF order if loading fails. Explicit provider modes return a clear configuration/provider error instead of silently pretending the integration worked.
 
-Local model weights are fetched on first use from the configured Hugging Face model IDs. They require network access on first run and are cached by FastEmbed. OpenAI calls use configured timeout and retry limits. To use OpenAI, put `OPENAI_API_KEY` in the ignored `.env`; never commit it. API billing can apply. Without answer-provider credentials you can upload, retrieve, and inspect candidate passages; the app abstains from presenting a generated answer as verified.
+Local FastEmbed weights are fetched on first use from the configured Hugging Face model IDs and cached by FastEmbed. The Windows Docker run was verified with `BAAI/bge-small-en-v1.5`. For Ollama, install/start Ollama, then check `ollama list`. This machine had `qwen2.5:3b` installed (1.9 GB model files; the model digest and actual answer results are recorded in `evaluation/answer-results-ollama.json`). If it is absent, `ollama pull qwen2.5:3b` downloads the model. A rough working-memory estimate is about 2.5–3.5 GB including weights and runtime/KV cache; this is an estimate, not a measured benchmark. The installed 3B model ran on the 15.7 GB RAM Windows machine. Do not pull a larger model without reviewing its disk/RAM needs first.
+
+For the local API, use `ANSWER_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://127.0.0.1:11434`, and `OLLAMA_MODEL=qwen2.5:3b`. Set independent `EMBEDDING_PROVIDER=local` and `RERANKER_PROVIDER=auto` or `none`. For Compose, `OLLAMA_BASE_URL_DOCKER` defaults to `http://host.docker.internal:11434`; keep Ollama listening on the Docker host gateway rather than binding it broadly to LAN interfaces. The adapter uses bounded retries and configured timeouts. OpenAI calls also use configured timeout and retry limits. To use OpenAI, put `OPENAI_API_KEY` in the ignored `.env`; never commit it. API billing can apply.
 
 The exact real-provider verification procedure is in [the release validation runbook](docs/RELEASE_VALIDATION.md); it does not claim live OpenAI checks have passed.
 
@@ -69,6 +71,7 @@ Routes use `/api/v1`; FastAPI publishes the complete OpenAPI schema at `/openapi
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/health` | Liveness |
+| GET | `/api/v1/providers` | Configured embedding, answer, and reranker model/status (no credentials or service URL) |
 | GET | `/api/v1/documents` | List documents |
 | POST | `/api/v1/documents` | Upload and parse a PDF (`file` multipart field) |
 | GET | `/api/v1/documents/{document_id}` | Read document and chunks |
@@ -110,6 +113,17 @@ python scripts/evaluate_dataset.py
 
 The default run compares BM25, dense cosine retrieval, hybrid BM25+dense RRF, and hybrid RRF plus the configured cross-encoder over identical questions. It reports macro Recall@K, Precision@K, MRR@10, nDCG@K, per-query rankings, and per-case-type metrics in `evaluation/results.json`. It needs the configured local embedding and reranker models; first use requires network access to fetch weights. The run stops if the cross-encoder fails or falls back for any query, so it cannot label an RRF fallback as a cross-encoder result. `--lexical-only` produces an offline BM25-only run and omits dense/RRF/cross-encoder comparisons. The corpus is synthetic, small, and developer-labeled; retrieval metrics do not measure answer correctness or refusal quality. See [citation-review.md](evaluation/citation-review.md) for human review guidance.
 
+### Local answer-generation evaluation
+
+`evaluation/answer-benchmark.json` is a ten-case fictional smoke set covering direct, multi-fact, numeric aggregation, multi-document, ambiguous, incomplete, contradictory, and out-of-scope questions. It scores answerability accuracy, exact expected citation-set accuracy, correct abstentions, and latency; contextual entailment still needs human review. On 2026-12-22, the locally installed Ollama `qwen2.5:3b` (digest in the result artifact) scored **0.60 answerability accuracy**, **0.60 on answerable cases**, and **0.60 exact citation-set accuracy on answerable cases**; it correctly abstained on **3 of 5** expected-abstention cases. Latency was **16,447 ms median / 33,704 ms p95**. This is one small developer-authored run, not a quality or performance claim. See [`answer-results-ollama.json`](evaluation/answer-results-ollama.json) for every case, reason, citation, timestamp, and digest.
+
+To reproduce with the already-installed model, set `ANSWER_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://127.0.0.1:11434`, `OLLAMA_MODEL=qwen2.5:3b`, and a temporary `DATABASE_URL` (or use a dedicated local `.env`), then run:
+
+~~~powershell
+.\.venv\Scripts\python.exe -m scripts.evaluate_answers --output evaluation\answer-results-ollama.json
+~~~
+
+The script makes real local model calls and replaces the output artifact; it is not an ordinary credential-free unit test. The Docker E2E run also produced a supported “22 weeks” answer with one source citation and correctly abstained on an out-of-scope annual-revenue query. The exact Docker runbook and results are in [VERIFICATION.md](VERIFICATION.md).
 ### Stored result artifacts and provenance
 
 The historical `evaluation/results.json` reports the v2.0 benchmark: 45 passages, 50 questions, and 40 answerable questions. Its recorded models are `fastembed:sentence-transformers/all-MiniLM-L6-v2` and `Xenova/ms-marco-MiniLM-L-6-v2`, and its aggregates recompute from its per-query metrics. Its run timestamp, exact effective configuration, dependency-lock digest, and model revisions were not recorded and remain unknown. Preserve it as historical data; do not attribute its results to current defaults.
@@ -253,7 +267,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up --build
 ```
 
-The API is on `127.0.0.1:8000` and UI on `127.0.0.1:8501`; host bindings are loopback-only because the app has no authentication. `./data` persists SQLite. The image pins the dependency lock and runs as a non-root user. The API container has a health check. Docker build and runtime status are tracked separately in `VERIFICATION.md` and are not claimed until executed.
+The API is on `127.0.0.1:8000` and UI on `127.0.0.1:8501`; host bindings are loopback-only because the app has no authentication. `./data` persists SQLite. The image pins the dependency lock and runs as a non-root user. API and UI containers have health checks. Docker Compose was built and exercised on Windows with Docker Desktop 29.10.2 / Compose v5.8.1; the tested commands, image IDs, E2E results, and scope are recorded in `VERIFICATION.md`. This was one local configuration, not a production deployment test.
 
 See [the release validation runbook](docs/RELEASE_VALIDATION.md) for exact commands and UI checks.
 
@@ -265,3 +279,4 @@ See [the release validation runbook](docs/RELEASE_VALIDATION.md) for exact comma
 - Startup creates missing tables with SQLAlchemy `create_all`; there is no schema migration workflow yet. Back up the SQLite database before changing model/schema code.
 - There is no authentication or authorization: anyone who can reach the API can list, upload, read, query, embed, and delete documents. Compose binds ports to loopback, which limits network exposure on that host but does not protect against other local users or replace an authenticated gateway. There is no tenant isolation, request rate limiting, or malware scanning; do not expose the service publicly or upload untrusted sensitive files without adding those controls.
 - Exact quote provenance does not guarantee that a generated claim is entailed by its quote. The UI presents sources for user review.
+- The current dependency lock includes Pillow 13.0.0, which the reviewed GitHub advisory lists as affected by CVE-2026-137940; no patched version is listed yet. The PDF flow does not call the affected ImageMath operation, but this remains a dependency risk. See [VERIFICATION.md](VERIFICATION.md) for status.
