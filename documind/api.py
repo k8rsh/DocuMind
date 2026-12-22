@@ -9,11 +9,15 @@ from documind.db import Base, engine, get_db
 from documind.models import Document, Chunk
 from documind.schemas import QueryRequest
 from documind.services.ingestion import extract_pages, chunk_pages, sha256_bytes, IngestionError
-from documind.services.embeddings import embed_texts
-from documind.services.embeddings import EmbeddingConfigurationError, EmbeddingProviderError, selected_embedding_model
+from documind.services.embeddings import (
+    EmbeddingConfigurationError,
+    EmbeddingProviderError,
+    embed_texts,
+    selected_embedding_model,
+)
 from documind.services.retrieval import retrieve
 from documind.services.reranking import RerankerConfigurationError, RerankerProviderError
-from documind.services.answering import AnswerConfigurationError, generate_answer
+from documind.services.answering import AnswerConfigurationError, AnswerProviderError, generate_answer
 
 logging.basicConfig(level=getattr(logging, settings.log_level.upper(), logging.INFO),
                     format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -31,6 +35,38 @@ app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan,
 @app.get("/health")
 def health():
     return {"status": "ok", "service": settings.app_name}
+
+@app.get("/api/v1/providers")
+def provider_status():
+    answer_provider = settings.answer_provider
+    if answer_provider == "auto":
+        answer_provider = "openai" if settings.openai_api_key else "unconfigured"
+    answer_model = (
+        settings.ollama_model if answer_provider == "ollama"
+        else settings.openai_chat_model if answer_provider == "openai"
+        else None
+    )
+    answer_status = "configured"
+    if answer_provider == "openai" and not settings.openai_api_key:
+        answer_status = "missing_credentials"
+    elif answer_provider == "unconfigured":
+        answer_status = "no_answer_provider"
+    return {
+        "embedding": {
+            "provider": settings.embedding_provider,
+            "model": selected_embedding_model(),
+        },
+        "answer": {
+            "provider": answer_provider,
+            "model": answer_model,
+            "status": answer_status,
+            "connection_checked_on_query": answer_provider == "ollama",
+        },
+        "reranker": {
+            "provider": settings.reranker_provider,
+            "model": settings.reranker_model if settings.reranker_provider != "none" else None,
+        },
+    }
 
 @app.get("/api/v1/documents")
 def list_documents(db: Session = Depends(get_db)):
@@ -166,6 +202,9 @@ def query_documents(request: QueryRequest, db: Session = Depends(get_db)):
         decision = generate_answer(request.question, candidates)
     except AnswerConfigurationError as exc:
         raise HTTPException(503, str(exc)) from exc
+    except AnswerProviderError as exc:
+        logger.warning("Answer provider request failed: %s", type(exc).__name__)
+        raise HTTPException(502, str(exc)) from exc
     supporting = [candidates[index - 1] for index in decision.supporting_indices]
     return {
         "answer": decision.answer,

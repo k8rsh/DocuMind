@@ -20,6 +20,27 @@ def test_health_endpoint(client):
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
 
+
+def test_provider_status_exposes_model_state_without_credentials(client, monkeypatch):
+    monkeypatch.setattr(settings, "embedding_provider", "local")
+    monkeypatch.setattr(settings, "local_embedding_model", "mock-embed")
+    monkeypatch.setattr(settings, "answer_provider", "ollama")
+    monkeypatch.setattr(settings, "ollama_model", "qwen2.5:3b")
+    monkeypatch.setattr(settings, "ollama_base_url", "http://127.0.0.1:11434")
+    monkeypatch.setattr(settings, "reranker_provider", "none")
+    monkeypatch.setattr(settings, "openai_api_key", "should-never-be-returned")
+
+    response = client.get("/api/v1/providers")
+    assert response.status_code == 200
+    result = response.json()
+    assert result["embedding"]["model"] == "fastembed:mock-embed"
+    assert result["answer"] == {
+        "provider": "ollama", "model": "qwen2.5:3b", "status": "configured",
+        "connection_checked_on_query": True,
+    }
+    assert "should-never-be-returned" not in response.text
+    assert "ollama_base_url" not in response.text
+
 def test_query_rejects_short_question(client):
     response = client.post("/api/v1/query", json={"question": "hi"})
     assert response.status_code == 422
@@ -175,6 +196,33 @@ def test_query_returns_actionable_embedding_provider_errors(client, monkeypatch,
     response = client.post("/api/v1/query", json={"question": "annual leave policy"})
     assert response.status_code == expected_status
     assert expected_detail in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("error_class", "expected_status"),
+    [("configuration", 503), ("provider", 502)],
+)
+def test_query_maps_answer_provider_failures_to_http_status(client, monkeypatch, error_class, expected_status):
+    from documind import api
+    from documind.services.answering import AnswerConfigurationError, AnswerProviderError
+
+    pdf = fitz.open()
+    pdf.new_page().insert_text((72, 72), "The answer provider failure test document contains relevant facts.")
+    payload = pdf.tobytes()
+    pdf.close()
+    uploaded = client.post("/api/v1/documents", files={"file": ("ollama-error.pdf", payload, "application/pdf")}).json()
+    exception = (
+        AnswerConfigurationError("Cannot reach Ollama at configured base URL")
+        if error_class == "configuration"
+        else AnswerProviderError("Ollama returned HTTP 503 after retries")
+    )
+    monkeypatch.setattr(api, "generate_answer", lambda *_args: (_ for _ in ()).throw(exception))
+    try:
+        response = client.post("/api/v1/query", json={"question": "What facts are described?"})
+        assert response.status_code == expected_status
+        assert "Ollama" in response.json()["detail"]
+    finally:
+        client.delete(f"/api/v1/documents/{uploaded['id']}")
 
 def test_document_scope_delete_and_other_document_persistence(client):
     def pdf_with(text):

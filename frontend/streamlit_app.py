@@ -36,6 +36,10 @@ def list_documents() -> list[dict[str, Any]]:
     return api_request("GET", "/api/v1/documents").json()
 
 
+def get_provider_status() -> dict[str, Any]:
+    return api_request("GET", "/api/v1/providers").json()
+
+
 def source_key(source: dict[str, Any]) -> tuple[Any, ...]:
     return (
         source.get("document_id"), source.get("page_number"),
@@ -149,7 +153,7 @@ def render_library(documents: list[dict[str, Any]]) -> None:
                 f"added {document['created_at'][:10]}"
             )
             col_embed, col_delete = st.columns(2)
-            if col_embed.button("Create vectors", key=f"embed-{doc_id}", disabled=document["chunk_count"] == 0, use_container_width=True):
+            if col_embed.button("Create vectors", key=f"embed-{doc_id}", disabled=document["chunk_count"] == 0, width="stretch"):
                 try:
                     with st.spinner("Creating local or provider embeddings…"):
                         result = api_request("POST", f"/api/v1/documents/{doc_id}/embed").json()
@@ -160,7 +164,7 @@ def render_library(documents: list[dict[str, Any]]) -> None:
                 "Confirm deletion", key=f"confirm-delete-{doc_id}",
                 help="Deleting removes this document and its stored passages.",
             )
-            if col_delete.button("Delete", key=f"delete-{doc_id}", disabled=not confirm_delete, use_container_width=True):
+            if col_delete.button("Delete", key=f"delete-{doc_id}", disabled=not confirm_delete, width="stretch"):
                 try:
                     api_request("DELETE", f"/api/v1/documents/{doc_id}")
                     st.session_state.chat_turns = [
@@ -187,28 +191,47 @@ if warning:
 if "chat_turns" not in st.session_state:
     st.session_state.chat_turns = []
 
+try:
+    documents = list_documents()
+    provider_status = get_provider_status()
+    api_available = True
+except RuntimeError as exc:
+    documents = []
+    provider_status = None
+    api_available = False
+    st.sidebar.error(str(exc))
+    st.sidebar.caption("Start FastAPI, then refresh this page.")
+
 with st.sidebar:
     st.header("Knowledge base")
+    if api_available and provider_status:
+        st.subheader("Provider status")
+        embedding = provider_status.get("embedding", {})
+        answer = provider_status.get("answer", {})
+        reranker = provider_status.get("reranker", {})
+        st.caption(f"Embeddings: {embedding.get('model') or embedding.get('provider', 'unknown')}")
+        if answer.get("status") == "missing_credentials":
+            st.warning("OpenAI answer provider needs OPENAI_API_KEY.")
+        elif answer.get("status") == "no_answer_provider":
+            st.info("No answer model is configured; retrieval candidates will remain unverified.")
+        else:
+            answer_label = answer.get("model") or answer.get("provider", "unknown")
+            st.caption(f"Answer model: {answer_label}")
+            if answer.get("connection_checked_on_query"):
+                st.caption("Ollama connection is checked when a question is submitted.")
+        reranker_label = reranker.get("model") or reranker.get("provider", "unknown")
+        st.caption(f"Reranker: {reranker_label}")
     top_k = st.slider("Retrieved passages", min_value=1, max_value=10, value=5, help="How many candidate passages to inspect for each question.")
     with st.expander("Add a PDF", expanded=False):
         uploaded = st.file_uploader(
             "Choose a PDF", type=["pdf"], key="pdf-upload",
             help="PDF text is extracted and indexed by the local API.",
         )
-        if st.button("Add to library", key="add-to-library", type="primary", disabled=uploaded is None, use_container_width=True):
+        if st.button("Add to library", key="add-to-library", type="primary", disabled=uploaded is None or not api_available, width="stretch"):
             try:
                 handle_upload(uploaded)
             except RuntimeError as exc:
                 st.error(f"Upload failed: {exc}")
-
-try:
-    documents = list_documents()
-    api_available = True
-except RuntimeError as exc:
-    documents = []
-    api_available = False
-    st.sidebar.error(str(exc))
-    st.sidebar.caption("Start FastAPI, then refresh this page.")
 
 render_library(documents)
 
